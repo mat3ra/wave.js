@@ -104,17 +104,7 @@ export const BoundaryMixin = (superclass) =>
          */
         get basisWithElementsInsideNonPeriodicBoundaries() {
             const newBasis = this.basis.clone();
-            newBasis.toCrystal();
-            newBasis.coordinates = newBasis.coordinates.map(({ id, value }) => ({
-                id,
-                value: [
-                    value[0],
-                    value[1],
-                    Math.abs(value[2]) <= 0.5 ? value[2] : value[2] - Math.sign(value[2]),
-                ],
-            }));
-
-            if (this.basis.isInCartesianUnits) newBasis.toCartesian();
+            newBasis.toCenteredRepresentationAlongZ();
             return newBasis;
         }
     };
