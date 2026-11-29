@@ -100,7 +100,7 @@ export const BoundaryMixin = (superclass) =>
         /**
          * Returns a basis with elements inside boundary conditions.
          * The boundaries sit at z = ±(c/2 + offset) (boundaryMeshObjectZOffset), so an atom at
-         * crystal |z| above 0.5 is shifted by one c vector to its periodic image between them.
+         * crystal |z| above 0.5 is shifted by whole c vectors to its periodic image between them.
          */
         get basisWithElementsInsideNonPeriodicBoundaries() {
             const newBasis = this.basis.clone();
