@@ -1,6 +1,4 @@
-import Adapter from "@wojtekmaj/enzyme-adapter-react-17";
-import Enzyme from "enzyme";
-import expect from "expect";
+import { fireEvent, render } from "@testing-library/react";
 import React from "react";
 import * as THREE from "three";
 
@@ -8,10 +6,6 @@ import KeyboardSheet from "../../src/components/KeyboardSheet";
 import { getEditModeBindings } from "../../src/components/ModePill";
 import { getGroupedKeyBindings, getKeyBindings } from "../../src/utils/keyBindings";
 import { getWaveInstance } from "../enums";
-
-Enzyme.configure({ adapter: new Adapter() });
-
-const { mount } = Enzyme;
 
 /**
  * Touch and small-screen support (U-13).
@@ -80,6 +74,10 @@ describe("touch support", () => {
     });
 
     describe("the shortcut sheet documents gestures that exist", () => {
+        // The sheet is a dialog, which portals into document.body.
+        const findGroup = (group) =>
+            document.querySelector(`[data-name="KeyboardSheetGroup-${group}"]`);
+
         it("lists touch gestures only where touch input is possible", () => {
             const withTouch = getKeyBindings({ includeTouch: true });
             const withoutTouch = getKeyBindings({ includeTouch: false });
@@ -103,7 +101,11 @@ describe("touch support", () => {
             const readOnly = getKeyBindings({ includeTouch: true, editable: false }).filter(
                 (b) => b.group === "touch",
             );
-            expect(readOnly.map((binding) => binding.label)).toEqual(["Rotate (once Rotate/Zoom is on)", "Zoom", "Pan"]);
+            expect(readOnly.map((binding) => binding.label)).toEqual([
+                "Rotate (once Rotate/Zoom is on)",
+                "Zoom",
+                "Pan",
+            ]);
         });
 
         it("groups touch last on a mouse, where it is a supplement", () => {
@@ -126,43 +128,45 @@ describe("touch support", () => {
         });
 
         it("renders the touch section in the sheet", () => {
-            const wrapper = mount(<KeyboardSheet isOpen includeTouch />);
-            expect(wrapper.find('[data-name="KeyboardSheetGroup-touch"]').exists()).toBe(true);
-            expect(wrapper.text()).toContain("pinch");
+            render(<KeyboardSheet isOpen includeTouch />);
+            expect(findGroup("touch")).toBeInTheDocument();
+            expect(document.body).toHaveTextContent("pinch");
         });
 
         it("keeps the keyboard sections on a touch device", () => {
             // A tablet with a keyboard is ordinary; hiding the key rows would be the same
             // discoverability failure this sheet exists to fix, running the other way.
-            const wrapper = mount(<KeyboardSheet isOpen includeTouch />);
-            expect(wrapper.find('[data-name="KeyboardSheetGroup-view"]').exists()).toBe(true);
-            expect(wrapper.find('[data-name="KeyboardSheetGroup-edit"]').exists()).toBe(true);
+            render(<KeyboardSheet isOpen includeTouch />);
+            expect(findGroup("view")).toBeInTheDocument();
+            expect(findGroup("edit")).toBeInTheDocument();
         });
 
         it("offers a Close button, the only exit that needs no keyboard", () => {
             const onClose = jest.fn();
-            const wrapper = mount(<KeyboardSheet isOpen onClose={onClose} isCoarsePointer />);
-            wrapper.find('button[data-name="KeyboardSheetClose"]').at(0).simulate("click");
+            render(<KeyboardSheet isOpen onClose={onClose} isCoarsePointer />);
+            fireEvent.click(document.querySelector('button[data-name="KeyboardSheetClose"]'));
             expect(onClose).toHaveBeenCalled();
         });
 
         it("stops promising `?` and Escape on a device with neither", () => {
-            const coarse = mount(<KeyboardSheet isOpen includeTouch isCoarsePointer />);
-            expect(coarse.text()).not.toContain("Esc to close");
-            const fine = mount(<KeyboardSheet isOpen isCoarsePointer={false} />);
-            expect(fine.text()).toContain("Esc to close");
+            const coarse = render(<KeyboardSheet isOpen includeTouch isCoarsePointer />);
+            expect(document.body).not.toHaveTextContent("Esc to close");
+            coarse.unmount();
+            render(<KeyboardSheet isOpen isCoarsePointer={false} />);
+            expect(document.body).toHaveTextContent("Esc to close");
         });
 
         it("is titled for what it lists, not for the keyboard alone", () => {
-            const wrapper = mount(<KeyboardSheet isOpen includeTouch />);
-            expect(wrapper.text()).toContain("Shortcuts & gestures");
+            render(<KeyboardSheet isOpen includeTouch />);
+            expect(document.body).toHaveTextContent("Shortcuts & gestures");
         });
 
         it("puts the touch section first when the pointer is coarse", () => {
-            const wrapper = mount(<KeyboardSheet isOpen includeTouch isCoarsePointer />);
-            const groups = wrapper
-                .find('[data-name^="KeyboardSheetGroup-"]')
-                .map((node) => node.prop("data-name"));
+            render(<KeyboardSheet isOpen includeTouch isCoarsePointer />);
+            const groups = Array.from(
+                document.querySelectorAll('[data-name^="KeyboardSheetGroup-"]'),
+                (group) => group.dataset.name,
+            );
             expect(groups[0]).toBe("KeyboardSheetGroup-touch");
         });
     });

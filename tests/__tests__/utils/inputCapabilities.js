@@ -1,5 +1,3 @@
-import expect from "expect";
-
 import {
     COARSE_POINTER_QUERY,
     hasCoarsePointer,

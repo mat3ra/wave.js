@@ -1,5 +1,3 @@
-import expect from "expect";
-
 import { getFeOWaveInstance, getWaveInstance } from "../enums";
 import { takeSnapshotAndAssertEqualityAsync } from "../utils";
 

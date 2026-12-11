@@ -1,5 +1,4 @@
 import { Made } from "@mat3ra/made";
-import expect from "expect";
 import { mix } from "mixwith";
 
 import { BoundaryMixin } from "../../../src/mixins/boundary";

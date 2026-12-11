@@ -1,5 +1,4 @@
 import { Made } from "@mat3ra/made";
-import expect from "expect";
 import * as THREE from "three";
 
 import settings from "../../../src/settings";
