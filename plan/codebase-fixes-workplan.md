@@ -49,6 +49,8 @@ code with no gate to keep it fixed.
       `--legacy-peer-deps` (the publish action passes it explicitly), which does not
       auto-install peers. `dev` declares all four for the same reason. The original analysis
       checked wave.js's imports and not its peer's requirements.
+      SOF-8162: cove dropped its `@mui/styles` peer, so wave.js drops it too, and installs
+      run without the flag, so npm installs the peers.
 - [~] **C2** Drop `underscore` — one import site, `SquareIconButton.tsx`. The rewrite stands
       (one fewer direct import), but the **declaration was restored (batch E)**: it is also a
       cove peer. It never cleared the advisory anyway, for the separate reason below.
