@@ -4,8 +4,8 @@ import "./MuiClassNameSetup";
 import JSONSchemasInterface from "@mat3ra/esse/dist/js/esse/JSONSchemasInterface";
 import allSchemas from "@mat3ra/esse/dist/js/schemas.json";
 import { Made } from "@mat3ra/made";
-import React from "react";
-import ReactDOM from "react-dom";
+import React, { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
 
 import { ThreeDEditor } from "./components/ThreeDEditor";
 import { parseViewSettingsFromUrlParams } from "./utils/viewSettingsUrl";
@@ -20,7 +20,6 @@ import { parseViewSettingsFromUrlParams } from "./utils/viewSettingsUrl";
 // threw before React mounted anything.
 JSONSchemasInterface.setSchemas(allSchemas);
 
-// eslint-disable-next-line  react/no-render-return-value
 const renderThreeDEditor = (materialConfig, newDomElement, options = {}) => {
     const config = materialConfig || Made.defaultMaterialConfig;
     const domElement = newDomElement || document.getElementById("root");
@@ -37,14 +36,15 @@ const renderThreeDEditor = (materialConfig, newDomElement, options = {}) => {
         );
 
     const currentMaterial = new Made.Material(config);
-    ReactDOM.render(
-        <ThreeDEditor
-            editable
-            isStandalone
-            material={currentMaterial}
-            initialViewSettings={initialViewSettings}
-        />,
-        domElement,
+    createRoot(domElement).render(
+        <StrictMode>
+            <ThreeDEditor
+                editable
+                isStandalone
+                material={currentMaterial}
+                initialViewSettings={initialViewSettings}
+            />
+        </StrictMode>,
     );
 };
 

@@ -67,7 +67,6 @@ Wave.js is written in EcmaScript 6th edition [[2]](#links) with the application 
 Desirable features for implementation:
 
 - React Three Fiber
-- migration to React 18+
 - remaining roadmap items in the [editor design spec](docs/design/interactive-editor-spec.md)
 
 Note that the in-viewer structure editor replaced the previous standalone THREE.js editor
