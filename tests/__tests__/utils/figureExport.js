@@ -1,5 +1,3 @@
-import expect from "expect";
-
 import {
     DEFAULT_MAX_FIGURE_DIMENSION,
     describeFigureResolution,

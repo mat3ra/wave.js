@@ -1,6 +1,4 @@
-import Adapter from "@wojtekmaj/enzyme-adapter-react-17";
-import Enzyme from "enzyme";
-import expect from "expect";
+import { fireEvent, render } from "@testing-library/react";
 import React from "react";
 
 import StatusBar, {
@@ -9,10 +7,6 @@ import StatusBar, {
     normalizeElement,
     tokenizeFormula,
 } from "../../../src/components/StatusBar";
-
-Enzyme.configure({ adapter: new Adapter() });
-
-const { mount } = Enzyme;
 
 // Deliberately plain objects, not Made.Material: the status bar reads the material and never
 // mutates it, so its unit tests need no GL context and no real Basis/Lattice construction. `getLattice` is a
@@ -119,66 +113,69 @@ describe("getLatticeSummary", () => {
 
 describe("StatusBar rendering", () => {
     it("shows formula, atom count, lattice and units", () => {
-        const wrapper = mount(<StatusBar material={CUBIC_SIO2} />);
-        const text = wrapper.text();
-        expect(text).toContain("Si");
-        expect(text).toContain("4 atoms");
-        expect(text).toContain("a = 7.164 Å");
-        expect(text).toContain("crystal");
+        const { container } = render(<StatusBar material={CUBIC_SIO2} />);
+        expect(container).toHaveTextContent("Si");
+        expect(container).toHaveTextContent("4 atoms");
+        expect(container).toHaveTextContent("a = 7.164 Å");
+        expect(container).toHaveTextContent("crystal");
     });
 
     it("reports the units the material actually carries", () => {
         const cartesian = { ...CUBIC_SIO2, basis: { ...CUBIC_SIO2.basis, units: "cartesian" } };
-        expect(mount(<StatusBar material={cartesian} />).text()).toContain("cartesian, Å");
+        expect(render(<StatusBar material={cartesian} />).container).toHaveTextContent(
+            "cartesian, Å",
+        );
     });
 
     it("summarizes a single selection by element and index", () => {
-        const wrapper = mount(
+        const { container } = render(
             <StatusBar material={CUBIC_SIO2} selectedAtomIndices={[3]} selectedElement="Si" />,
         );
-        expect(wrapper.text()).toContain("Si #3 selected");
+        expect(container).toHaveTextContent("Si #3 selected");
     });
 
     it("summarizes a group selection by count", () => {
-        const wrapper = mount(<StatusBar material={CUBIC_SIO2} selectedAtomIndices={[0, 1, 2]} />);
-        expect(wrapper.text()).toContain("3 atoms selected");
+        const { container } = render(
+            <StatusBar material={CUBIC_SIO2} selectedAtomIndices={[0, 1, 2]} />,
+        );
+        expect(container).toHaveTextContent("3 atoms selected");
     });
 
     it("marks the selection region as a live region", () => {
-        const wrapper = mount(<StatusBar material={CUBIC_SIO2} selectedAtomIndices={[0]} />);
-        expect(wrapper.find('[data-name="StatusBarLive"]').first().prop("aria-live")).toBe(
+        const { container } = render(<StatusBar material={CUBIC_SIO2} selectedAtomIndices={[0]} />);
+        expect(container.querySelector('[data-name="StatusBarLive"]')).toHaveAttribute(
+            "aria-live",
             "polite",
         );
     });
 
     it("renders a chip per element and reports the clicked symbol", () => {
         const clicked = [];
-        const wrapper = mount(
+        const { container } = render(
             <StatusBar material={CUBIC_SIO2} onSelectElement={(symbol) => clicked.push(symbol)} />,
         );
-        expect(wrapper.find('[data-name="StatusBarChip-Si"]').exists()).toBe(true);
-        expect(wrapper.find('[data-name="StatusBarChip-O"]').exists()).toBe(true);
-        wrapper.find('[data-name="StatusBarChip-O"]').first().simulate("click");
+        expect(container.querySelector('[data-name="StatusBarChip-Si"]')).toBeInTheDocument();
+        expect(container.querySelector('[data-name="StatusBarChip-O"]')).toBeInTheDocument();
+        fireEvent.click(container.querySelector('[data-name="StatusBarChip-O"]'));
         expect(clicked).toEqual(["O"]);
     });
 
     it("is inert without onSelectElement, so a legend is never a dead control", () => {
-        const wrapper = mount(<StatusBar material={CUBIC_SIO2} />);
-        const chip = wrapper.find('[data-name="StatusBarChip-Si"]').first();
-        expect(chip.exists()).toBe(true);
-        expect(chip.prop("onClick")).toBe(undefined);
+        const { container } = render(<StatusBar material={CUBIC_SIO2} />);
+        const chip = container.querySelector('[data-name="StatusBarChip-Si"]');
+        expect(chip).toBeInTheDocument();
+        expect(window.getComputedStyle(chip).cursor).toBe("default");
+        expect(() => fireEvent.click(chip)).not.toThrow();
     });
 
     it("renders with no material at all rather than throwing", () => {
         expect(
-            mount(<StatusBar />)
-                .find('[data-name="StatusBar"]')
-                .exists(),
-        ).toBe(true);
+            render(<StatusBar />).container.querySelector('[data-name="StatusBar"]'),
+        ).toBeInTheDocument();
     });
 
     it("shows a measurement readout when one is supplied", () => {
-        const wrapper = mount(<StatusBar material={CUBIC_SIO2} measurement="d = 2.351 Å" />);
-        expect(wrapper.text()).toContain("d = 2.351 Å");
+        const { container } = render(<StatusBar material={CUBIC_SIO2} measurement="d = 2.351 Å" />);
+        expect(container).toHaveTextContent("d = 2.351 Å");
     });
 });

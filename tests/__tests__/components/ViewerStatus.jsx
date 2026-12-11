@@ -1,49 +1,49 @@
-import Adapter from "@wojtekmaj/enzyme-adapter-react-17";
-import Enzyme from "enzyme";
-import expect from "expect";
+import { fireEvent, render } from "@testing-library/react";
+import PropTypes from "prop-types";
 import React from "react";
 
 import { ViewerErrorBoundary } from "../../../src/components/ViewerErrorBoundary";
 import ViewerStatus from "../../../src/components/ViewerStatus";
 
-Enzyme.configure({ adapter: new Adapter() });
-
-const { mount } = Enzyme;
+const findRetryButton = (container) =>
+    container.querySelector('button[data-name="ViewerStatusRetry"]');
 
 describe("ViewerStatus", () => {
     it("renders nothing while a structure is showing", () => {
-        expect(mount(<ViewerStatus />).isEmptyRender()).toBe(true);
-        expect(mount(<ViewerStatus kind={null} />).isEmptyRender()).toBe(true);
+        expect(render(<ViewerStatus />).container).toBeEmptyDOMElement();
+        expect(render(<ViewerStatus kind={null} />).container).toBeEmptyDOMElement();
     });
 
     it("shows a spinner while building", () => {
-        const wrapper = mount(<ViewerStatus kind="loading" />);
-        expect(wrapper.find('[data-name="ViewerStatus-loading"]').exists()).toBe(true);
-        expect(wrapper.text()).toContain("Building the structure");
+        const { container } = render(<ViewerStatus kind="loading" />);
+        expect(container.querySelector('[data-name="ViewerStatus-loading"]')).toBeInTheDocument();
+        expect(container).toHaveTextContent("Building the structure");
     });
 
     it("explains an empty structure and points at the way out", () => {
-        const wrapper = mount(<ViewerStatus kind="empty" />);
-        expect(wrapper.text()).toContain("no atoms");
-        expect(wrapper.text()).toContain("undo");
+        const { container } = render(<ViewerStatus kind="empty" />);
+        expect(container).toHaveTextContent("no atoms");
+        expect(container).toHaveTextContent("undo");
     });
 
     it("shows the failure reason verbatim, not just that it failed", () => {
-        const wrapper = mount(<ViewerStatus kind="error" message="vertices[17] is undefined" />);
-        expect(wrapper.find('[data-name="ViewerStatusMessage"]').first().text()).toBe(
+        const { container } = render(
+            <ViewerStatus kind="error" message="vertices[17] is undefined" />,
+        );
+        expect(container.querySelector('[data-name="ViewerStatusMessage"]').textContent).toBe(
             "vertices[17] is undefined",
         );
     });
 
     it("reassures that the structure survived the render failure", () => {
-        expect(mount(<ViewerStatus kind="error" message="x" />).text()).toContain(
+        expect(render(<ViewerStatus kind="error" message="x" />).container).toHaveTextContent(
             "structure itself is unchanged",
         );
     });
 
     it("offers a retry only for an error, and only when one is wired", () => {
         let retried = 0;
-        const wrapper = mount(
+        const { container } = render(
             <ViewerStatus
                 kind="error"
                 message="x"
@@ -52,30 +52,29 @@ describe("ViewerStatus", () => {
                 }}
             />,
         );
-        wrapper.find('button[data-name="ViewerStatusRetry"]').first().simulate("click");
+        fireEvent.click(findRetryButton(container));
         expect(retried).toBe(1);
 
+        expect(findRetryButton(render(<ViewerStatus kind="error" message="x" />).container)).toBe(
+            null,
+        );
         expect(
-            mount(<ViewerStatus kind="error" message="x" />)
-                .find('button[data-name="ViewerStatusRetry"]')
-                .exists(),
-        ).toBe(false);
-        expect(
-            mount(<ViewerStatus kind="empty" onRetry={() => {}} />)
-                .find('button[data-name="ViewerStatusRetry"]')
-                .exists(),
-        ).toBe(false);
+            findRetryButton(render(<ViewerStatus kind="empty" onRetry={() => {}} />).container),
+        ).toBe(null);
     });
 
     it("leaves the toolbars reachable for empty and error, and covers the canvas while loading", () => {
-        const backgroundOf = (kind) =>
-            mount(<ViewerStatus kind={kind} message="x" />)
-                .find(`[data-name="ViewerStatus-${kind}"]`)
-                .first()
-                .prop("sx").backgroundColor;
-        expect(backgroundOf("loading")).not.toBe("transparent");
-        expect(backgroundOf("error")).toBe("transparent");
-        expect(backgroundOf("empty")).toBe("transparent");
+        const backgroundOf = (kind) => {
+            const { container } = render(<ViewerStatus kind={kind} message="x" />);
+            return window.getComputedStyle(
+                container.querySelector(`[data-name="ViewerStatus-${kind}"]`),
+            ).backgroundColor;
+        };
+        // jsdom reports `transparent` as its computed value.
+        const TRANSPARENT = "rgba(0, 0, 0, 0)";
+        expect(backgroundOf("loading")).not.toBe(TRANSPARENT);
+        expect(backgroundOf("error")).toBe(TRANSPARENT);
+        expect(backgroundOf("empty")).toBe(TRANSPARENT);
     });
 });
 
@@ -84,6 +83,7 @@ function Exploder({ shouldThrow }) {
     if (shouldThrow) throw new Error("vertices[17] is undefined");
     return <div className="ok">rendered</div>;
 }
+Exploder.propTypes = { shouldThrow: PropTypes.bool.isRequired };
 
 describe("ViewerErrorBoundary", () => {
     // React logs caught errors through console.error; silence it so a passing run stays readable.
@@ -97,17 +97,17 @@ describe("ViewerErrorBoundary", () => {
     });
 
     it("passes children through when nothing throws", () => {
-        const wrapper = mount(
+        const { container } = render(
             <ViewerErrorBoundary>
                 <Exploder shouldThrow={false} />
             </ViewerErrorBoundary>,
         );
-        expect(wrapper.find(".ok").exists()).toBe(true);
+        expect(container.querySelector(".ok")).toBeInTheDocument();
     });
 
     it("catches a throw, reports the error, and stops rendering the broken subtree", () => {
         const caught = [];
-        const wrapper = mount(
+        const { container } = render(
             <ViewerErrorBoundary onError={(error) => caught.push(error.message)}>
                 <Exploder shouldThrow />
             </ViewerErrorBoundary>,
@@ -115,31 +115,37 @@ describe("ViewerErrorBoundary", () => {
         expect(caught).toEqual(["vertices[17] is undefined"]);
         // Rendering it again would throw again, so the boundary renders nothing and the parent
         // owns the message.
-        expect(wrapper.find(".ok").exists()).toBe(false);
+        expect(container.querySelector(".ok")).not.toBeInTheDocument();
     });
 
     it("remounts children when the parent bumps resetKey", () => {
-        const wrapper = mount(
+        const { container, rerender } = render(
             <ViewerErrorBoundary resetKey={0}>
                 <Exploder shouldThrow />
             </ViewerErrorBoundary>,
         );
-        expect(wrapper.find(".ok").exists()).toBe(false);
+        expect(container.querySelector(".ok")).not.toBeInTheDocument();
 
         // The retry: the failure is cleared and a working child is mounted again.
-        wrapper.setProps({ resetKey: 1, children: <Exploder shouldThrow={false} /> });
-        wrapper.update();
-        expect(wrapper.find(".ok").exists()).toBe(true);
+        rerender(
+            <ViewerErrorBoundary resetKey={1}>
+                <Exploder shouldThrow={false} />
+            </ViewerErrorBoundary>,
+        );
+        expect(container.querySelector(".ok")).toBeInTheDocument();
     });
 
     it("stays failed across an unrelated re-render, so a retry has to be deliberate", () => {
-        const wrapper = mount(
+        const { container, rerender } = render(
             <ViewerErrorBoundary resetKey={7}>
                 <Exploder shouldThrow />
             </ViewerErrorBoundary>,
         );
-        wrapper.setProps({ children: <Exploder shouldThrow={false} /> });
-        wrapper.update();
-        expect(wrapper.find(".ok").exists()).toBe(false);
+        rerender(
+            <ViewerErrorBoundary resetKey={7}>
+                <Exploder shouldThrow={false} />
+            </ViewerErrorBoundary>,
+        );
+        expect(container.querySelector(".ok")).not.toBeInTheDocument();
     });
 });

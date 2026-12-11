@@ -1,4 +1,3 @@
-import expect from "expect";
 import * as THREE from "three";
 
 import { ATOM_GROUP_NAME, MEASUREMENT_MODES } from "../../../src/enums";
