@@ -181,9 +181,9 @@ function StatusBar(props: StatusBarProps) {
         <Stack
             data-name="StatusBar"
             direction="row"
-            alignItems="center"
             spacing={2}
             sx={{
+                alignItems: "center",
                 position: "absolute",
                 bottom: 0,
                 left: 0,
@@ -193,20 +193,33 @@ function StatusBar(props: StatusBarProps) {
                 py: 0.5,
                 backgroundColor: "rgba(24, 24, 24, 0.92)",
                 borderTop: `1px solid ${theme.palette.divider}`,
+
                 // The canvas owns pointer events; only the chips opt back in.
                 pointerEvents: "none",
+
                 overflowX: "auto",
                 whiteSpace: "nowrap",
             }}
         >
             {formula && (
-                <Typography variant="caption" fontWeight="bold" data-name="StatusBarFormula">
+                <Typography
+                    variant="caption"
+                    data-name="StatusBarFormula"
+                    sx={{
+                        fontWeight: "bold",
+                    }}
+                >
                     <FormulaText formula={formula} />
                 </Typography>
             )}
 
             {Boolean(facts.length) && (
-                <Typography variant="caption" color="text.secondary">
+                <Typography
+                    variant="caption"
+                    sx={{
+                        color: "text.secondary",
+                    }}
+                >
                     {facts.join(" · ")}
                 </Typography>
             )}
@@ -220,16 +233,17 @@ function StatusBar(props: StatusBarProps) {
                         <Stack
                             key={symbol}
                             direction="row"
-                            alignItems="center"
                             spacing={0.5}
                             data-name={`StatusBarChip-${symbol}`}
                             onClick={onSelectElement ? () => onSelectElement(symbol) : undefined}
                             sx={{
+                                alignItems: "center",
                                 px: 0.75,
                                 py: 0.125,
                                 borderRadius: "11px",
                                 border: `1px solid ${theme.palette.divider}`,
                                 cursor: onSelectElement ? "pointer" : "default",
+
                                 "&:hover": onSelectElement
                                     ? { borderColor: theme.palette.primary.main }
                                     : undefined,
@@ -268,13 +282,24 @@ function StatusBar(props: StatusBarProps) {
                 data-name="StatusBarLive"
             >
                 {lastActionHint && (
-                    <Typography variant="caption" color="primary.main" data-name="StatusBarHint">
+                    <Typography
+                        variant="caption"
+                        data-name="StatusBarHint"
+                        sx={{
+                            color: "primary.main",
+                        }}
+                    >
                         {lastActionHint}
                     </Typography>
                 )}
                 {selectionText && <Typography variant="caption">{selectionText}</Typography>}
                 {measurement && (
-                    <Typography variant="caption" color="warning.main">
+                    <Typography
+                        variant="caption"
+                        sx={{
+                            color: "warning.main",
+                        }}
+                    >
                         {measurement}
                     </Typography>
                 )}

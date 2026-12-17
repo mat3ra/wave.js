@@ -37,8 +37,20 @@ export interface KeyboardSheetProps {
 
 function KeyRow({ label, keys }: { label: string; keys: string }) {
     return (
-        <Stack direction="row" spacing={2} justifyContent="space-between" alignItems="baseline">
-            <Typography variant="body2" color="text.secondary">
+        <Stack
+            direction="row"
+            spacing={2}
+            sx={{
+                justifyContent: "space-between",
+                alignItems: "baseline",
+            }}
+        >
+            <Typography
+                variant="body2"
+                sx={{
+                    color: "text.secondary",
+                }}
+            >
                 {label}
             </Typography>
             <Box
@@ -71,14 +83,25 @@ function KeyboardSheet(props: KeyboardSheetProps) {
             data-name="KeyboardSheet"
         >
             <DialogTitle id="keyboard-sheet-title" sx={{ pb: 1 }}>
-                <Stack direction="row" justifyContent="space-between" alignItems="baseline">
+                <Stack
+                    direction="row"
+                    sx={{
+                        justifyContent: "space-between",
+                        alignItems: "baseline",
+                    }}
+                >
                     <Typography variant="h6" component="span">
                         {/* Not "Keyboard shortcuts": the sheet has always listed pointer gestures
                             too, and on a touch device the keyboard is the part that may not exist. */}
                         Shortcuts &amp; gestures
                     </Typography>
                     {!isCoarse && (
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                            }}
+                        >
                             ? or Esc to close
                         </Typography>
                     )}
@@ -109,9 +132,12 @@ function KeyboardSheet(props: KeyboardSheetProps) {
                         >
                             <Typography
                                 variant="caption"
-                                fontWeight="bold"
-                                color="primary.main"
-                                sx={{ letterSpacing: "0.06em", textTransform: "uppercase" }}
+                                sx={{
+                                    fontWeight: "bold",
+                                    color: "primary.main",
+                                    letterSpacing: "0.06em",
+                                    textTransform: "uppercase",
+                                }}
                             >
                                 {section.label}
                             </Typography>
@@ -126,7 +152,12 @@ function KeyboardSheet(props: KeyboardSheetProps) {
                     ))}
                 </Box>
                 <Divider sx={{ my: 2 }} />
-                <Typography variant="caption" color="text.secondary">
+                <Typography
+                    variant="caption"
+                    sx={{
+                        color: "text.secondary",
+                    }}
+                >
                     {`The modifier resolves per platform — Ctrl on Windows and Linux, Cmd on macOS; shown above as ${getModifierLabel()}. Edit mode and the measurement modes are mutually exclusive: arming a measurement leaves edit mode, and entering edit mode clears measurements.`}
                 </Typography>
             </DialogContent>

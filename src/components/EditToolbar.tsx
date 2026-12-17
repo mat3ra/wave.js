@@ -1,4 +1,4 @@
-import AddCircleOutline from "@mui/icons-material/AddCircleOutline";
+import AddCircleOutlineOutlined from "@mui/icons-material/AddCircleOutlineOutlined";
 import CenterFocusStrong from "@mui/icons-material/CenterFocusStrong";
 import ContentCopy from "@mui/icons-material/ContentCopy";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -68,7 +68,13 @@ function EditToolbar(props: EditToolbarProps) {
 
     return (
         <Paper elevation={2} data-name="EditToolbar" sx={{ boxShadow: 4 }}>
-            <Stack alignItems="center" padding={0.5} spacing={0.5}>
+            <Stack
+                spacing={0.5}
+                sx={{
+                    alignItems: "center",
+                    padding: 0.5,
+                }}
+            >
                 <ButtonGroup orientation="vertical" variant="outlined" color="inherit">
                     <SquareIconButton
                         title="Translate Mode"
@@ -94,7 +100,7 @@ function EditToolbar(props: EditToolbarProps) {
                         title={`Add Atom (${defaultElement})`}
                         onClick={() => onAddAtom?.()}
                     >
-                        <AddCircleOutline />
+                        <AddCircleOutlineOutlined />
                     </SquareIconButton>
                     <SquareIconButton
                         title={
