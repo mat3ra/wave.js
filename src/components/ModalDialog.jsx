@@ -39,13 +39,15 @@ export class ModalDialog extends React.Component {
                 className={className}
                 renderHeaderCustom={() => null}
                 renderFooterCustom={() => null}
-                PaperProps={{
-                    sx: {
-                        maxWidth: "100%",
-                        maxHeight: "100%",
-                        width: "100%",
-                        height: "100%",
-                        m: 0,
+                slotProps={{
+                    paper: {
+                        sx: {
+                            maxWidth: "100%",
+                            maxHeight: "100%",
+                            width: "100%",
+                            height: "100%",
+                            m: 0,
+                        },
                     },
                 }}
                 renderBodyCustom={this.renderBody}
