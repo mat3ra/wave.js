@@ -151,7 +151,13 @@ function SliderRow(props: SliderRowProps) {
 
     return (
         <Stack spacing={0.25} data-name={`Parameter-${settingKey}`}>
-            <Stack direction="row" alignItems="center" justifyContent="space-between">
+            <Stack
+                direction="row"
+                sx={{
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                }}
+            >
                 <Typography variant="body2">{label}</Typography>
                 <ResetButton
                     title={`Reset ${label.toLowerCase()}`}
@@ -160,7 +166,13 @@ function SliderRow(props: SliderRowProps) {
                     }
                 />
             </Stack>
-            <Stack direction="row" alignItems="center" spacing={1.5}>
+            <Stack
+                direction="row"
+                spacing={1.5}
+                sx={{
+                    alignItems: "center",
+                }}
+            >
                 <Slider
                     size="small"
                     value={value}
@@ -181,13 +193,15 @@ function SliderRow(props: SliderRowProps) {
                     className="inverse stepper"
                     id={settingKey}
                     value={Number(value).toFixed(decimals)}
-                    inputProps={{ ...range, "aria-label": `${label} value` }}
                     sx={{ width: "6em", flexShrink: 0 }}
                     onChange={(event) =>
                         onSettingChange({
                             [settingKey]: clampToRange(parseFloat(event.target.value), range),
                         })
                     }
+                    slotProps={{
+                        htmlInput: { ...range, "aria-label": `${label} value` },
+                    }}
                 />
             </Stack>
             {/* The range goes in the caption rather than as slider mark labels: MUI positions
@@ -195,7 +209,13 @@ function SliderRow(props: SliderRowProps) {
                 point is that the range is visible at all, which it was not when it lived only in
                 inputProps. Kept to one line - a paragraph under every control is noise in a menu
                 whose controls are already labelled. */}
-            <Typography variant="caption" color="text.secondary" noWrap>
+            <Typography
+                variant="caption"
+                noWrap
+                sx={{
+                    color: "text.secondary",
+                }}
+            >
                 {`${range.min}–${range.max} · ${caption}`}
             </Typography>
         </Stack>
@@ -224,7 +244,14 @@ function ParametersMenu(props: ParametersMenuProps) {
     };
 
     return (
-        <Stack spacing={2} margin={2} sx={{ width: "22em" }} data-name="ParametersMenu">
+        <Stack
+            spacing={2}
+            data-name="ParametersMenu"
+            sx={{
+                margin: 2,
+                width: "22em",
+            }}
+        >
             <SliderRow
                 label="Atomic radius"
                 settingKey="atomRadiiScale"
@@ -235,9 +262,20 @@ function ParametersMenu(props: ParametersMenuProps) {
             />
 
             <Stack spacing={0.5} data-name="Parameter-repetitions">
-                <Stack direction="row" alignItems="center" justifyContent="space-between">
+                <Stack
+                    direction="row"
+                    sx={{
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                    }}
+                >
                     <Typography variant="body2">Cell repetitions</Typography>
-                    <Stack direction="row" alignItems="center">
+                    <Stack
+                        direction="row"
+                        sx={{
+                            alignItems: "center",
+                        }}
+                    >
                         <Tooltip
                             title={
                                 isRepetitionLinked
@@ -263,7 +301,11 @@ function ParametersMenu(props: ParametersMenuProps) {
                                 }}
                             >
                                 {isRepetitionLinked ? (
-                                    <LinkIcon fontSize="inherit" />
+                                    <LinkIcon
+                                        sx={{
+                                            fontSize: "inherit",
+                                        }}
+                                    />
                                 ) : (
                                     <LinkOffIcon fontSize="inherit" />
                                 )}
@@ -291,9 +333,11 @@ function ParametersMenu(props: ParametersMenuProps) {
                             className="inverse stepper cell-repetitions"
                             id={`repetitionsAlongLatticeVector${axis}`}
                             value={viewerSettings[repetitionKey(axis)]}
-                            inputProps={{ ...range, "aria-label": `Repetitions along ${axis}` }}
                             sx={{ flex: 1, minWidth: 0 }}
                             onChange={(event) => changeRepetition(axis, event.target.value)}
+                            slotProps={{
+                                htmlInput: { ...range, "aria-label": `Repetitions along ${axis}` },
+                            }}
                         />
                     ))}
                 </Stack>
