@@ -64,7 +64,7 @@
         "@emotion/styled": "^11.14.0",
         "@exabyte-io/eslint-config": "^2025.1.15-0",
         "@mat3ra/code": "2026.8.18-0",
-        "@mat3ra/cove": "https://github.com/mat3ra/cove/releases/download/wip-de3e36c/cove.tgz",
+        "@mat3ra/cove": "https://github.com/mat3ra/cove/releases/download/wip-dfab155/cove.tgz",
         "@mat3ra/esse": "2026.11.30-0",
         "@mat3ra/made": "2026.11.30-0",
         "@mat3ra/tsconfig": "^2024.6.3-0",
