@@ -119,7 +119,6 @@ jobs:
           npm-token: ${{ secrets.NPM_TOKEN }}
           github-token: ${{ secrets.BOT_GITHUB_TOKEN }}
           verify-tests: false
-          npm-options: "--legacy-peer-deps"
 
   deploy-bundle:
     needs: [publish]
@@ -142,7 +141,7 @@ jobs:
       - name: Build
         shell: bash -l {0}
         run: |
-          npm install --legacy-peer-deps && npm run build
+          npm ci && npm run build
 
       - name: Deploy Build
         uses: peaceiris/actions-gh-pages@v4

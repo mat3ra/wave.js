@@ -1,6 +1,5 @@
-import Adapter from "@wojtekmaj/enzyme-adapter-react-17";
-import Enzyme from "enzyme";
-import expect from "expect";
+import { createTheme } from "@mui/material/styles";
+import { fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
 
 import ParametersMenu, {
@@ -10,10 +9,6 @@ import ParametersMenu, {
     PARAMETER_RANGES,
 } from "../../../src/components/ParametersMenu";
 import settings from "../../../src/settings";
-
-Enzyme.configure({ adapter: new Adapter() });
-
-const { mount } = Enzyme;
 
 const viewerSettings = (overrides = {}) => ({
     isViewAdjustable: true,
@@ -25,10 +20,10 @@ const viewerSettings = (overrides = {}) => ({
     ...overrides,
 });
 
-/** Mounts the menu and records every settings patch it emits. */
-const mountMenu = (overrides = {}, extraProps = {}) => {
+/** Renders the menu and records every settings patch it emits. */
+const renderMenu = (overrides = {}, extraProps = {}) => {
     const changes = [];
-    const wrapper = mount(
+    const result = render(
         <ParametersMenu
             viewerSettings={viewerSettings(overrides)}
             onSettingChange={(patch) => changes.push(patch)}
@@ -36,8 +31,12 @@ const mountMenu = (overrides = {}, extraProps = {}) => {
             {...extraProps}
         />,
     );
-    return { wrapper, changes };
+    return { ...result, changes };
 };
+
+const typeInto = (input, value) => fireEvent.change(input, { target: { value } });
+
+const findRepetitionCost = (container) => container.querySelector('[data-name="RepetitionCost"]');
 
 describe("getParameterDefaults", () => {
     it("takes defaults from settings, so reset cannot drift from the viewer's own start state", () => {
@@ -73,39 +72,42 @@ describe("getDrawnAtomCount", () => {
 
 describe("ParametersMenu", () => {
     it("gives radius and bond cutoff a slider, with its range stated somewhere visible", () => {
-        const { wrapper } = mountMenu();
-        const slider = wrapper.find('[data-name="ParameterSlider-atomRadiiScale"]').first();
-        expect(slider.prop("min")).toBe(PARAMETER_RANGES.atomRadiiScale.min);
-        expect(slider.prop("max")).toBe(PARAMETER_RANGES.atomRadiiScale.max);
-        // The range has to be visible somewhere, since inputProps is invisible. Read from the
-        // constant rather than spelled out, so changing the range cannot leave this asserting a
-        // number the UI no longer shows.
+        const { container } = renderMenu();
+        const slider = container.querySelector(
+            '[data-name="ParameterSlider-atomRadiiScale"] input[type="range"]',
+        );
+        expect(Number(slider.min)).toBe(PARAMETER_RANGES.atomRadiiScale.min);
+        expect(Number(slider.max)).toBe(PARAMETER_RANGES.atomRadiiScale.max);
+        // The range has to be visible somewhere, since the input's own attributes are invisible.
+        // Read from the constant rather than spelled out, so changing the range cannot leave this
+        // asserting a number the UI no longer shows.
         const { min, max } = PARAMETER_RANGES.atomRadiiScale;
-        expect(wrapper.find('[data-name="Parameter-atomRadiiScale"]').first().text()).toContain(
+        expect(container.querySelector('[data-name="Parameter-atomRadiiScale"]')).toHaveTextContent(
             `${min}–${max}`,
         );
         expect(
-            wrapper.find('[data-name="ParameterSlider-chemicalConnectivityFactor"]').exists(),
-        ).toBe(true);
+            container.querySelector('[data-name="ParameterSlider-chemicalConnectivityFactor"]'),
+        ).toBeInTheDocument();
     });
 
     it("reports a slider move as a settings patch", () => {
-        const { wrapper, changes } = mountMenu();
-        wrapper.find('[data-name="ParameterSlider-atomRadiiScale"]').first().prop("onChange")(
-            {},
-            0.6,
+        const { container, changes } = renderMenu();
+        typeInto(
+            container.querySelector(
+                '[data-name="ParameterSlider-atomRadiiScale"] input[type="range"]',
+            ),
+            "0.6",
         );
         expect(changes).toEqual([{ atomRadiiScale: 0.6 }]);
     });
 
     it("clamps a typed value into range instead of accepting nonsense", () => {
-        const { wrapper, changes } = mountMenu();
-        const field = wrapper
-            .findWhere((n) => n.prop("id") === "atomRadiiScale" && n.prop("onChange"))
-            .first();
-        field.prop("onChange")({ target: { value: "999" } });
-        field.prop("onChange")({ target: { value: "-5" } });
-        field.prop("onChange")({ target: { value: "abc" } });
+        const { container, changes } = renderMenu();
+        const field = container.querySelector("input#atomRadiiScale");
+        typeInto(field, "999");
+        typeInto(field, "-5");
+        // A number input sanitizes "abc" to "", which parses as NaN all the same.
+        typeInto(field, "abc");
         expect(changes).toEqual([
             { atomRadiiScale: PARAMETER_RANGES.atomRadiiScale.max },
             { atomRadiiScale: PARAMETER_RANGES.atomRadiiScale.min },
@@ -114,13 +116,8 @@ describe("ParametersMenu", () => {
     });
 
     it("changes all three repetitions together while linked", () => {
-        const { wrapper, changes } = mountMenu();
-        const fieldA = wrapper
-            .findWhere(
-                (n) => n.prop("id") === "repetitionsAlongLatticeVectorA" && n.prop("onChange"),
-            )
-            .first();
-        fieldA.prop("onChange")({ target: { value: "3" } });
+        const { changes } = renderMenu();
+        typeInto(screen.getByLabelText("Repetitions along A"), "3");
         expect(changes).toEqual([
             {
                 repetitionsAlongLatticeVectorA: 3,
@@ -131,28 +128,24 @@ describe("ParametersMenu", () => {
     });
 
     it("changes one repetition at a time once unlinked", () => {
-        const { wrapper, changes } = mountMenu();
-        wrapper.find('button[data-name="RepetitionLink"]').simulate("click");
-        wrapper.update();
-        expect(wrapper.find('button[data-name="RepetitionLink"]').prop("data-active")).toBe(
-            "false",
-        );
-        wrapper
-            .findWhere(
-                (n) => n.prop("id") === "repetitionsAlongLatticeVectorB" && n.prop("onChange"),
-            )
-            .first()
-            .prop("onChange")({ target: { value: "2" } });
+        const { container, changes } = renderMenu();
+        const linkButton = container.querySelector('button[data-name="RepetitionLink"]');
+        fireEvent.click(linkButton);
+        expect(linkButton).toHaveAttribute("data-active", "false");
+        typeInto(screen.getByLabelText("Repetitions along B"), "2");
         expect(changes).toEqual([{ repetitionsAlongLatticeVectorB: 2 }]);
     });
 
     it("reports the link state to assistive tech", () => {
-        const { wrapper } = mountMenu();
-        expect(wrapper.find('button[data-name="RepetitionLink"]').prop("aria-pressed")).toBe(true);
+        const { container } = renderMenu();
+        expect(container.querySelector('button[data-name="RepetitionLink"]')).toHaveAttribute(
+            "aria-pressed",
+            "true",
+        );
     });
 
     it("says what a repetition will cost, given the cell's atom count", () => {
-        const { wrapper } = mountMenu(
+        const { container } = renderMenu(
             {
                 repetitionsAlongLatticeVectorA: 2,
                 repetitionsAlongLatticeVectorB: 2,
@@ -160,19 +153,20 @@ describe("ParametersMenu", () => {
             },
             { atomCountInCell: 24 },
         );
-        const cost = wrapper.find('[data-name="RepetitionCost"]');
-        expect(cost.exists()).toBe(true);
+        const cost = findRepetitionCost(container);
+        expect(cost).toBeInTheDocument();
         // "2 × 2 × 2 → 192 atoms": the product and the resulting count, which is the whole point of
         // the line. It used to also restate the per-cell count the status bar already shows.
-        expect(cost.first().text()).toContain("2 × 2 × 2");
-        expect(cost.first().text()).toContain("192 atoms");
+        expect(cost).toHaveTextContent("2 × 2 × 2");
+        expect(cost).toHaveTextContent("192 atoms");
         // 192 is 8 × the cell's 24, so the per-cell count is still doing its work here - it is just
         // no longer restated in the line, where the status bar already carries it.
-        expect(cost.first().text()).not.toContain("in the cell");
+        expect(cost).not.toHaveTextContent("in the cell");
     });
 
     it("warns rather than merely informs once the count gets large", () => {
-        const big = mountMenu(
+        const { palette } = createTheme();
+        const big = renderMenu(
             {
                 repetitionsAlongLatticeVectorA: 10,
                 repetitionsAlongLatticeVectorB: 10,
@@ -180,32 +174,28 @@ describe("ParametersMenu", () => {
             },
             { atomCountInCell: 24 },
         );
-        expect(big.wrapper.find('[data-name="RepetitionCost"]').first().prop("color")).toBe(
-            "warning.main",
-        );
-        const small = mountMenu({}, { atomCountInCell: 24 });
-        expect(small.wrapper.find('[data-name="RepetitionCost"]').first().prop("color")).toBe(
-            "text.secondary",
-        );
+        expect(findRepetitionCost(big.container)).toHaveStyle({ color: palette.warning.main });
+        const small = renderMenu({}, { atomCountInCell: 24 });
+        expect(findRepetitionCost(small.container)).toHaveStyle({ color: palette.text.secondary });
     });
 
     it("says nothing about cost when the atom count is unknown, rather than claiming zero", () => {
-        const { wrapper } = mountMenu();
-        expect(wrapper.find('[data-name="RepetitionCost"]').exists()).toBe(false);
+        const { container } = renderMenu();
+        expect(findRepetitionCost(container)).not.toBeInTheDocument();
     });
 
     it("resets one parameter without touching the others", () => {
-        const { wrapper, changes } = mountMenu({ atomRadiiScale: 5 });
-        wrapper.find('button[aria-label="Reset atomic radius"]').simulate("click");
+        const { changes } = renderMenu({ atomRadiiScale: 5 });
+        fireEvent.click(screen.getByRole("button", { name: "Reset atomic radius" }));
         expect(changes).toEqual([{ atomRadiiScale: settings.atomRadiiScale }]);
     });
 
     it("resets everything from one control", () => {
-        const { wrapper, changes } = mountMenu({
+        const { container, changes } = renderMenu({
             atomRadiiScale: 5,
             chemicalConnectivityFactor: 2,
         });
-        wrapper.find('button[data-name="ResetAllParameters"]').simulate("click");
+        fireEvent.click(container.querySelector('button[data-name="ResetAllParameters"]'));
         expect(changes).toEqual([getParameterDefaults()]);
     });
 });

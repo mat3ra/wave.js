@@ -1,4 +1,3 @@
-import expect from "expect";
 import fs from "fs";
 import path from "path";
 import pixelmatch from "pixelmatch";

@@ -1,77 +1,63 @@
-import Adapter from "@wojtekmaj/enzyme-adapter-react-17";
-import Enzyme from "enzyme";
-import expect from "expect";
+import { fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
 
 import EditToolbar from "../../../src/components/EditToolbar";
 import SelectionInspector, { getUnitsCaption } from "../../../src/components/SelectionInspector";
 
-Enzyme.configure({ adapter: new Adapter() });
+// SquareIconButton names each button after its tooltip title (lower-cased), so the accessible
+// name is the title as the DOM carries it.
+const findToolButton = (titleFragment) =>
+    screen.getByRole("button", { name: new RegExp(titleFragment, "i") });
 
-const { mount } = Enzyme;
-
-const titlesOf = (wrapper) =>
-    wrapper
-        .find("SquareIconButton")
-        .map((node) => node.prop("title"))
-        .join(" | ");
-
-const isDisabled = (wrapper, titleFragment) =>
-    wrapper
-        .find("SquareIconButton")
-        .filterWhere((node) =>
-            (node.prop("title") || "").toLowerCase().includes(titleFragment.toLowerCase()),
-        )
-        .first()
-        .prop("disabled");
+const inputValues = (container) =>
+    Array.from(container.querySelectorAll("input"), (input) => input.value);
 
 describe("EditToolbar", () => {
     it("renders the tools as icons, with no text fields among them", () => {
-        const wrapper = mount(<EditToolbar />);
-        expect(wrapper.find('[data-name="EditToolbar"]').exists()).toBe(true);
+        const { container } = render(<EditToolbar />);
+        expect(container.querySelector('[data-name="EditToolbar"]')).toBeInTheDocument();
         // The whole point of the split: the tool strip carries verbs, not data entry (F1).
-        expect(wrapper.find("input").length).toBe(0);
+        expect(container.querySelectorAll("input")).toHaveLength(0);
     });
 
     it("disables clone, delete and focus without a selection", () => {
-        const wrapper = mount(<EditToolbar selectedCount={0} />);
-        expect(isDisabled(wrapper, "Clone")).toBe(true);
-        expect(isDisabled(wrapper, "Delete")).toBe(true);
-        expect(isDisabled(wrapper, "Focus")).toBe(true);
+        render(<EditToolbar selectedCount={0} />);
+        expect(findToolButton("Clone")).toBeDisabled();
+        expect(findToolButton("Delete")).toBeDisabled();
+        expect(findToolButton("Focus")).toBeDisabled();
     });
 
     it("keeps rotate disabled below two atoms, since spinning one sphere changes nothing (D4)", () => {
-        expect(isDisabled(mount(<EditToolbar selectedCount={1} />), "Rotate")).toBe(true);
-        expect(isDisabled(mount(<EditToolbar selectedCount={2} />), "Rotate")).toBe(false);
+        const { unmount } = render(<EditToolbar selectedCount={1} />);
+        expect(findToolButton("Rotate")).toBeDisabled();
+        unmount();
+        render(<EditToolbar selectedCount={2} />);
+        expect(findToolButton("Rotate")).toBeEnabled();
     });
 
     it("says how many atoms a group action will affect", () => {
-        expect(titlesOf(mount(<EditToolbar selectedCount={3} />))).toContain(
-            "Clone 3 Selected Atoms",
-        );
-        expect(titlesOf(mount(<EditToolbar selectedCount={1} />))).toContain("Clone Selected Atom");
+        const { unmount } = render(<EditToolbar selectedCount={3} />);
+        expect(findToolButton("Clone 3 Selected Atoms")).toBeInTheDocument();
+        unmount();
+        render(<EditToolbar selectedCount={1} />);
+        expect(findToolButton("Clone Selected Atom")).toBeInTheDocument();
     });
 
     it("names the element the Add button will insert", () => {
-        expect(titlesOf(mount(<EditToolbar defaultElement="Ge" />))).toContain("Add Atom (Ge)");
+        render(<EditToolbar defaultElement="Ge" />);
+        expect(findToolButton("Add Atom \\(Ge\\)")).toBeInTheDocument();
     });
 
     it("follows canUndo/canRedo", () => {
-        const wrapper = mount(<EditToolbar canUndo canRedo={false} />);
-        expect(isDisabled(wrapper, "Undo")).toBe(false);
-        expect(isDisabled(wrapper, "Redo")).toBe(true);
+        render(<EditToolbar canUndo canRedo={false} />);
+        expect(findToolButton("Undo")).toBeEnabled();
+        expect(findToolButton("Redo")).toBeDisabled();
     });
 
     it("reports the mode it was asked to switch to", () => {
         const modes = [];
-        const wrapper = mount(
-            <EditToolbar selectedCount={2} onSetTransformMode={(mode) => modes.push(mode)} />,
-        );
-        wrapper
-            .find("SquareIconButton")
-            .filterWhere((node) => (node.prop("title") || "").includes("Rotate Mode"))
-            .first()
-            .prop("onClick")();
+        render(<EditToolbar selectedCount={2} onSetTransformMode={(mode) => modes.push(mode)} />);
+        fireEvent.click(findToolButton("Rotate Mode"));
         expect(modes).toEqual(["rotate"]);
     });
 });
@@ -86,45 +72,48 @@ describe("getUnitsCaption", () => {
 
 describe("SelectionInspector", () => {
     it("teaches how to select when nothing is selected, instead of rendering nothing", () => {
-        const wrapper = mount(<SelectionInspector selectedAtomIndices={[]} />);
-        expect(wrapper.find('[data-name="SelectionInspectorEmpty"]').exists()).toBe(true);
+        const { container } = render(<SelectionInspector selectedAtomIndices={[]} />);
+        expect(
+            container.querySelector('[data-name="SelectionInspectorEmpty"]'),
+        ).toBeInTheDocument();
         // The selection modifiers appear in no other UI.
-        expect(wrapper.text()).toContain("Shift-click");
-        expect(wrapper.text()).toContain("marquee");
+        expect(container).toHaveTextContent("Shift-click");
+        expect(container).toHaveTextContent("marquee");
     });
 
     it("summarizes a group rather than showing one atom's coordinates", () => {
-        const wrapper = mount(<SelectionInspector selectedAtomIndices={[1, 2, 4]} />);
-        expect(wrapper.find('[data-name="SelectionInspectorGroup"]').exists()).toBe(true);
-        expect(wrapper.text()).toContain("3 atoms selected");
-        expect(wrapper.find("input").length).toBe(0);
+        const { container } = render(<SelectionInspector selectedAtomIndices={[1, 2, 4]} />);
+        expect(
+            container.querySelector('[data-name="SelectionInspectorGroup"]'),
+        ).toBeInTheDocument();
+        expect(container).toHaveTextContent("3 atoms selected");
+        expect(container.querySelectorAll("input")).toHaveLength(0);
     });
 
     it("shows element, site index and coordinates for a single atom", () => {
-        const wrapper = mount(
+        const { container } = render(
             <SelectionInspector
                 selectedAtomIndices={[12]}
                 selectedElement="Si"
                 selectedCoordinates={[-0.083, 0.25, 0.125]}
             />,
         );
-        expect(wrapper.text()).toContain("site 12");
-        const values = wrapper.find("input").map((node) => node.prop("value"));
+        expect(container).toHaveTextContent("site 12");
+        const values = inputValues(container);
         expect(values).toContain("Si");
         expect(values).toContain("-0.083");
         expect(values).toContain("0.250");
     });
 
     it("always says what the material actually stores", () => {
-        expect(
-            mount(
-                <SelectionInspector selectedAtomIndices={[0]} materialUnits="cartesian" />,
-            ).text(),
-        ).toContain("Stored as cartesian, Å");
+        const { container } = render(
+            <SelectionInspector selectedAtomIndices={[0]} materialUnits="cartesian" />,
+        );
+        expect(container).toHaveTextContent("Stored as cartesian, Å");
     });
 
     it("edits in the material's own units", () => {
-        const wrapper = mount(
+        const { container } = render(
             <SelectionInspector
                 selectedAtomIndices={[0]}
                 materialUnits="crystal"
@@ -132,16 +121,18 @@ describe("SelectionInspector", () => {
                 selectedCoordinates={[0.25, 0.25, 0.25]}
             />,
         );
-        const coordinateFields = wrapper
-            .find("input")
-            .filterWhere((n) => n.prop("value") === "0.250");
-        expect(coordinateFields.length).toBe(3);
-        expect(coordinateFields.map((n) => n.prop("disabled"))).toEqual([false, false, false]);
-        expect(wrapper.find('[data-name="SelectionInspectorReadOnlyNote"]').exists()).toBe(false);
+        const coordinateFields = Array.from(container.querySelectorAll("input")).filter(
+            (input) => input.value === "0.250",
+        );
+        expect(coordinateFields).toHaveLength(3);
+        expect(coordinateFields.map((input) => input.disabled)).toEqual([false, false, false]);
+        expect(
+            container.querySelector('[data-name="SelectionInspectorReadOnlyNote"]'),
+        ).not.toBeInTheDocument();
     });
 
     it("shows converted values read-only when displaying a non-native unit, and says why", () => {
-        const wrapper = mount(
+        const { container } = render(
             <SelectionInspector
                 selectedAtomIndices={[0]}
                 materialUnits="crystal"
@@ -150,45 +141,44 @@ describe("SelectionInspector", () => {
                 displayCoordinates={[1.357, 1.357, 1.357]}
             />,
         );
-        const values = wrapper.find("input").map((node) => node.prop("value"));
+        const values = inputValues(container);
         expect(values).toContain("1.357");
         expect(values).not.toContain("0.250");
-        const note = wrapper.find('[data-name="SelectionInspectorReadOnlyNote"]');
-        expect(note.exists()).toBe(true);
-        expect(note.first().text()).toContain("Switch to crystal to edit");
+        const note = container.querySelector('[data-name="SelectionInspectorReadOnlyNote"]');
+        expect(note).toBeInTheDocument();
+        expect(note).toHaveTextContent("Switch to crystal to edit");
     });
 
     it("reports a units change", () => {
         const chosen = [];
-        const wrapper = mount(
+        render(
             <SelectionInspector
                 selectedAtomIndices={[0]}
                 materialUnits="crystal"
                 onDisplayUnitsChange={(units) => chosen.push(units)}
             />,
         );
-        wrapper.find('[data-name="SelectionInspectorUnits"]').first().prop("onChange")(
-            {},
-            "cartesian",
-        );
+        fireEvent.click(screen.getByRole("button", { name: "cartesian" }));
         expect(chosen).toEqual(["cartesian"]);
     });
 
     it("ignores a units change that would deselect both options", () => {
         const chosen = [];
-        const wrapper = mount(
+        render(
             <SelectionInspector
                 selectedAtomIndices={[0]}
                 onDisplayUnitsChange={(units) => chosen.push(units)}
             />,
         );
         // ToggleButtonGroup reports null when the active button is clicked again.
-        wrapper.find('[data-name="SelectionInspectorUnits"]').first().prop("onChange")({}, null);
+        const activeButton = screen.getByRole("button", { name: "crystal" });
+        expect(activeButton).toHaveAttribute("aria-pressed", "true");
+        fireEvent.click(activeButton);
         expect(chosen).toEqual([]);
     });
 
     it("prefers a focused draft over the committed value", () => {
-        const wrapper = mount(
+        const { container } = render(
             <SelectionInspector
                 selectedAtomIndices={[0]}
                 selectedCoordinates={[0.25, 0.25, 0.25]}
@@ -196,7 +186,7 @@ describe("SelectionInspector", () => {
                 elementDraft="G"
             />,
         );
-        const values = wrapper.find("input").map((node) => node.prop("value"));
+        const values = inputValues(container);
         expect(values).toContain("-");
         expect(values).toContain("G");
     });
@@ -204,34 +194,30 @@ describe("SelectionInspector", () => {
     it("lays the three coordinates out as sharing columns, not fixed widths", () => {
         // Fixed-width fields pushed the third one past the card's right edge; equal columns that
         // are allowed to shrink is what keeps Z on screen.
-        const sx = mount(
+        const { container } = render(
             <SelectionInspector selectedAtomIndices={[0]} selectedCoordinates={[0, 0, 0]} />,
-        )
-            .find('[data-name="SelectionInspectorCoordinates"]')
-            .first()
-            .prop("sx");
-        expect(sx.display).toBe("grid");
-        expect(sx.gridTemplateColumns).toBe("repeat(3, minmax(0, 1fr))");
+        );
+        const style = window.getComputedStyle(
+            container.querySelector('[data-name="SelectionInspectorCoordinates"]'),
+        );
+        expect(style.display).toBe("grid");
+        expect(style.gridTemplateColumns).toBe("repeat(3, minmax(0, 1fr))");
     });
 
     it("releases the InputBase min-width that would overflow the card", () => {
         // MUI's InputBase root sets min-width: 75px, wider than the column it sits in. Matched by
         // class substring because MuiClassNameSetup renames MUI classes to "wave-Mui*".
-        const sx = mount(
-            <SelectionInspector selectedAtomIndices={[0]} selectedCoordinates={[0, 0, 0]} />,
-        )
-            .findWhere((node) => node.prop("label") === "Z" && typeof node.prop("sx") === "object")
-            .first()
-            .prop("sx");
-        expect(sx['& [class*="InputBase-root"]'].minWidth).toBe(0);
+        render(<SelectionInspector selectedAtomIndices={[0]} selectedCoordinates={[0, 0, 0]} />);
+        const inputBaseRoot = screen.getByLabelText("Z").closest('[class*="InputBase-root"]');
+        expect(window.getComputedStyle(inputBaseRoot).minWidth).toMatch(/^0(px)?$/);
     });
 
     it("scrolls inside its own bounds rather than overflowing the canvas (F1)", () => {
-        const sx = mount(<SelectionInspector selectedAtomIndices={[]} />)
-            .find('[data-name="SelectionInspector"]')
-            .first()
-            .prop("sx");
-        expect(sx.maxHeight).toBe("100%");
-        expect(sx.overflowY).toBe("auto");
+        const { container } = render(<SelectionInspector selectedAtomIndices={[]} />);
+        const style = window.getComputedStyle(
+            container.querySelector('[data-name="SelectionInspector"]'),
+        );
+        expect(style.maxHeight).toBe("100%");
+        expect(style.overflowY).toBe("auto");
     });
 });

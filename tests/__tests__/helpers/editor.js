@@ -1,5 +1,3 @@
-import expect from "expect";
-
 import { getWaveInstance } from "../../enums";
 import {
     dispatchPointerEvent,
