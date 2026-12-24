@@ -1,5 +1,4 @@
 import { PERIODIC_TABLE } from "@mat3ra/periodic-table";
-import expect from "expect";
 
 import { getWaveInstance } from "../../enums";
 

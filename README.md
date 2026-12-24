@@ -67,7 +67,7 @@ Wave.js is written in EcmaScript 6th edition [[2]](#links) with the application 
 Desirable features for implementation:
 
 - React Three Fiber
-- migration to React 18+ (currently blocked on the enzyme test adapter)
+- migration to React 18+
 - remaining roadmap items in the [editor design spec](docs/design/interactive-editor-spec.md)
 
 Note that the in-viewer structure editor replaced the previous standalone THREE.js editor
@@ -81,8 +81,8 @@ There are two types of tests: asserting Wave class functionality and testing Rea
 Wave class tests use snapshot testing in which an snapshot of the WebGL [[3]](#links) context
 is taken and compared with the reference. The test will fail if the two snapshots do not match.
 This is admittedly a bit fragile, and future work may improve the test coverage such that this
-is no longer necessary. React component tests use Enzyme [[4]](#links) that makes DOM manipulation
-and traversal easier.
+is no longer necessary. React component tests use Testing Library [[4]](#links), which queries the
+rendered DOM the way a user finds it.
 
 Note that snapshots may be slightly different depending on operating systems leading to comparison with a tolerance. 
 A `docker-compose.yml` is provided for convenience. To run the tests, execute the following commands:
@@ -113,7 +113,7 @@ xvfb-run -s "-ac -screen 0 1024x768x24" npm test
 
 3. Add Jest configuration into [setupFiles](./tests/setupFiles.js) module.
 
-4. Use [setupFilesAfterEnv](./tests/setupFilesAfterEnv.js) module to implement tests hooks.
+4. Add matchers and hooks that need the test framework (`expect`) into [setupFilesAfterEnv](./tests/setupFilesAfterEnv.js).
 
 5. Make sure to use `async` keyword for Wave class tests as they are asynchronous.
 
@@ -163,6 +163,6 @@ the UI.
 1. [ECMAScript 2015 Language Specifications](https://www.ecma-international.org/ecma-262/6.0/)
 
 1. [Headless GL, Github Repo](https://github.com/stackgl/headless-gl)
-1. [Enzyme, A JavaScript Testing Utility For React, Github Repo](https://github.com/airbnb/enzyme)
+1. [React Testing Library, Official Website](https://testing-library.com/docs/react-testing-library/intro/)
 1. [Jest Testing Framework, Official Website](https://jestjs.io/index.html)
 1. [Git LFS, Official Website](https://git-lfs.github.com/)

@@ -1,14 +1,8 @@
-import Adapter from "@wojtekmaj/enzyme-adapter-react-17";
-import Enzyme from "enzyme";
-import expect from "expect";
+import { fireEvent, render } from "@testing-library/react";
 import React from "react";
 
 import { INSPECTOR_WIDTH, PILL_COMPACT_WIDTH_PX } from "../../../src/components/chromeLayout";
 import ModePill from "../../../src/components/ModePill";
-
-Enzyme.configure({ adapter: new Adapter() });
-
-const { mount } = Enzyme;
 
 /**
  * Degrading gracefully when the viewer is embedded.
@@ -24,34 +18,36 @@ describe("embedded layout", () => {
      * jsdom performs no layout, so ResizeObserver never fires and every rect is zero. The pill treats
      * an unmeasured container as "there is room", so this stubs the measurement to drive both sides.
      */
-    const withObservedWidth = (width, render) => {
+    const withObservedWidth = (width, renderElement) => {
         const originalRect = Element.prototype.getBoundingClientRect;
         Element.prototype.getBoundingClientRect = function getBoundingClientRect() {
             return { width, height: 34, top: 0, left: 0, right: width, bottom: 34, x: 0, y: 0 };
         };
         try {
-            return render();
+            return renderElement();
         } finally {
             Element.prototype.getBoundingClientRect = originalRect;
         }
     };
 
-    const pillText = (wrapper) => wrapper.find('[data-name="ModePill-edit"]').first().text();
+    const findPillContainer = (container) =>
+        container.querySelector('[data-name="ModePillContainer"]');
+    const pillText = (container) =>
+        container.querySelector('[data-name="ModePill-edit"]').textContent;
+    const containerStyle = (container) => window.getComputedStyle(findPillContainer(container));
 
     it("keeps the bindings when the container has room", () => {
-        const wrapper = withObservedWidth(PILL_COMPACT_WIDTH_PX + 40, () =>
-            mount(<ModePill isEditModeActive />),
+        const { container } = withObservedWidth(PILL_COMPACT_WIDTH_PX + 40, () =>
+            render(<ModePill isEditModeActive />),
         );
-        expect(pillText(wrapper)).toContain("drag = move");
-        expect(wrapper.find('[data-name="ModePillContainer"]').first().prop("data-compact")).toBe(
-            "false",
-        );
+        expect(pillText(container)).toContain("drag = move");
+        expect(findPillContainer(container)).toHaveAttribute("data-compact", "false");
     });
 
     it("drops the bindings, not the mode or the exit, when the container is tight", () => {
         let exited = 0;
-        const wrapper = withObservedWidth(PILL_COMPACT_WIDTH_PX - 40, () =>
-            mount(
+        const { container } = withObservedWidth(PILL_COMPACT_WIDTH_PX - 40, () =>
+            render(
                 <ModePill
                     isEditModeActive
                     onExitEditMode={() => {
@@ -62,64 +58,51 @@ describe("embedded layout", () => {
         );
         // What survives is what a user cannot recover without: which mode they are in, and the way
         // out. The bindings are a reminder, and the shortcuts sheet still lists them.
-        expect(pillText(wrapper)).toContain("EDIT");
-        expect(pillText(wrapper)).not.toContain("drag = move");
+        expect(pillText(container)).toContain("EDIT");
+        expect(pillText(container)).not.toContain("drag = move");
         // Asserted by using it, not by finding it: the exit still has to work in the compact form.
-        wrapper.find('[data-name="ModePill-edit"] button').first().simulate("click");
+        fireEvent.click(container.querySelector('[data-name="ModePill-edit"] button'));
         expect(exited).toBe(1);
     });
 
     it("treats an unmeasured container as roomy rather than as its narrowest form", () => {
         // Zero-everything rects are what a no-layout environment reports; degrading to the compact
         // pill there would make every other test assert the wrong rendering.
-        const wrapper = mount(<ModePill isEditModeActive />);
-        expect(wrapper.find('[data-name="ModePillContainer"]').first().prop("data-compact")).toBe(
-            "false",
-        );
-        expect(pillText(wrapper)).toContain("drag = move");
+        const { container } = render(<ModePill isEditModeActive />);
+        expect(findPillContainer(container)).toHaveAttribute("data-compact", "false");
+        expect(pillText(container)).toContain("drag = move");
     });
 
     it("moves to the left edge when compact, leaving the top-right to the inspector", () => {
         const roomy = withObservedWidth(PILL_COMPACT_WIDTH_PX + 40, () =>
-            mount(<ModePill isEditModeActive />),
+            render(<ModePill isEditModeActive />),
         );
         const tight = withObservedWidth(PILL_COMPACT_WIDTH_PX - 40, () =>
-            mount(<ModePill isEditModeActive />),
+            render(<ModePill isEditModeActive />),
         );
-        expect(roomy.find('[data-name="ModePillContainer"]').first().prop("alignItems")).toBe(
-            "center",
-        );
-        expect(tight.find('[data-name="ModePillContainer"]').first().prop("alignItems")).toBe(
-            "flex-start",
-        );
+        expect(containerStyle(roomy.container).alignItems).toBe("center");
+        expect(containerStyle(tight.container).alignItems).toBe("flex-start");
     });
 
     it("reserves the inspector's width on the right only while editing", () => {
         // A measurement pill has the top-right corner to itself, so insetting for the inspector there
         // would shrink the space it is measuring for no reason.
-        const editing = mount(<ModePill isEditModeActive />)
-            .find('[data-name="ModePillContainer"]')
-            .first()
-            .prop("sx");
-        const measuring = mount(
+        const editing = render(<ModePill isEditModeActive />);
+        const measuring = render(
             <ModePill
                 activeMeasurement={{ isActive: true, measurementType: "distance", values: [] }}
             />,
-        )
-            .find('[data-name="ModePillContainer"]')
-            .first()
-            .prop("sx");
-        expect(String(editing.right)).toContain(INSPECTOR_WIDTH);
-        expect(String(measuring.right)).not.toContain(INSPECTOR_WIDTH);
+        );
+        expect(containerStyle(editing.container).right).toContain(INSPECTOR_WIDTH);
+        expect(containerStyle(measuring.container).right).not.toContain(INSPECTOR_WIDTH);
     });
 
     it("never spans the full width, so it cannot sit under the edge chrome", () => {
-        const sx = mount(<ModePill isEditModeActive />)
-            .find('[data-name="ModePillContainer"]')
-            .first()
-            .prop("sx");
+        const style = containerStyle(render(<ModePill isEditModeActive />).container);
         // left: 0 / right: 0 is what let the pill run under the icon strip and the edit toolbar.
-        expect(sx.left).not.toBe(0);
-        expect(sx.right).not.toBe(0);
+        expect(style.left).not.toMatch(/^0(px)?$/);
+        expect(style.right).not.toMatch(/^0(px)?$/);
+        expect(style.left).not.toBe("");
+        expect(style.right).not.toBe("");
     });
 });
