@@ -49,12 +49,10 @@ function ViewerStatus(props: ViewerStatusProps) {
     return (
         <Stack
             data-name={`ViewerStatus-${kind}`}
-            alignItems="center"
-            justifyContent="center"
             spacing={1.5}
-            // Loading covers the canvas so a half-built scene does not read as the result; the
-            // other two leave the toolbars reachable, since recovering needs them.
             sx={{
+                alignItems: "center",
+                justifyContent: "center",
                 position: "absolute",
                 inset: 0,
                 pointerEvents: "none",
@@ -63,9 +61,9 @@ function ViewerStatus(props: ViewerStatusProps) {
             }}
         >
             <Stack
-                alignItems="center"
                 spacing={1}
                 sx={{
+                    alignItems: "center",
                     pointerEvents: "auto",
                     maxWidth: "26em",
                     px: 3,
@@ -79,7 +77,12 @@ function ViewerStatus(props: ViewerStatusProps) {
                 {kind === "loading" && <LoadingIndicator />}
                 <Typography variant="subtitle2">{copy.title}</Typography>
                 {copy.body && (
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography
+                        variant="caption"
+                        sx={{
+                            color: "text.secondary",
+                        }}
+                    >
                         {copy.body}
                     </Typography>
                 )}

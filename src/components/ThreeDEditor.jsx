@@ -17,7 +17,7 @@ import Edit from "@mui/icons-material/Edit";
 import FormatShapes from "@mui/icons-material/FormatShapes";
 import GpsFixed from "@mui/icons-material/GpsFixed";
 import HeightIcon from "@mui/icons-material/Height";
-import HelpOutline from "@mui/icons-material/HelpOutline";
+import HelpOutlineOutlined from "@mui/icons-material/HelpOutlineOutlined";
 import Image from "@mui/icons-material/Image";
 import ImportExport from "@mui/icons-material/ImportExport";
 import LooksIcon from "@mui/icons-material/Looks";
@@ -1335,7 +1335,7 @@ export class ThreeDEditor extends React.Component {
                 id: "keyboard-sheet",
                 disabled: false,
                 content: "Shortcuts & gestures",
-                leftIcon: <HelpOutline />,
+                leftIcon: <HelpOutlineOutlined />,
                 onClick: this.handleToggleKeyboardSheet,
             },
         ];
@@ -1644,15 +1644,17 @@ export class ThreeDEditor extends React.Component {
             <Stack
                 direction="row"
                 spacing={1}
-                alignItems="flex-start"
-                justifyContent="flex-end"
                 sx={{
+                    alignItems: "flex-start",
+                    justifyContent: "flex-end",
                     position: "absolute",
                     top: "1em",
                     right: "1em",
                     left: "1em",
+
                     // Clears the status bar, so neither surface can ever sit under the other.
                     bottom: "3em",
+
                     pointerEvents: "none",
                     "& > *": { pointerEvents: "auto" },
                 }}

@@ -158,9 +158,12 @@ Prefer those over restating the code.
   corresponding test module.
 - Fixtures go in `tests/fixtures/` (plain JSON — not LFS). Visual baselines go in
   `tests/__tests__/__snapshots__/expected/` (PNG — LFS).
-- Jest setup: `tests/setupFiles.js` (environment, headless-gl renderer override) is the only
-  setup file — `jest.config.js` declares no `setupFilesAfterEnv`. Reusable editor helpers are in
-  `tests/helpers/editor.js`.
+- Jest setup: `tests/setupFiles.js` (environment, headless-gl renderer override) and
+  `tests/setupFilesAfterEnv.js` (jest-dom and the custom `expect` matchers). Reusable editor
+  helpers are in `tests/helpers/editor.js`.
+- React components are tested with `@testing-library/react`: assert on the rendered DOM, the host
+  callbacks and the editor's ref API, not on component state. `tests/helpers/render.jsx` renders
+  into a sized container and drives the toolbar.
 - Wave-class tests are asynchronous — use `async`.
 - **A bug fix ships with a regression test proven to fail before the fix.** Stash the source
   change and watch the test go red; that is the house standard, not a suggestion.

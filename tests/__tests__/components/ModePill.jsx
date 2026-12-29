@@ -1,6 +1,4 @@
-import Adapter from "@wojtekmaj/enzyme-adapter-react-17";
-import Enzyme from "enzyme";
-import expect from "expect";
+import { fireEvent, render } from "@testing-library/react";
 import React from "react";
 
 import ModePill, { getEditModeBindings } from "../../../src/components/ModePill";
@@ -12,10 +10,6 @@ import {
     getMeasurementLabel,
     getMeasurementProgress,
 } from "../../../src/utils/measurementReadout";
-
-Enzyme.configure({ adapter: new Adapter() });
-
-const { mount } = Enzyme;
 
 const distanceMode = (overrides = {}) => ({
     isActive: true,
@@ -163,22 +157,22 @@ describe("getEditModeBindings", () => {
 
 describe("ModePill", () => {
     it("renders nothing when no mode is active - absence is the signal for view mode", () => {
-        expect(mount(<ModePill />).isEmptyRender()).toBe(true);
+        expect(render(<ModePill />).container).toBeEmptyDOMElement();
         expect(
-            mount(<ModePill activeMeasurement={distanceMode({ isActive: false })} />).html(),
-        ).toBe(null);
+            render(<ModePill activeMeasurement={distanceMode({ isActive: false })} />).container,
+        ).toBeEmptyDOMElement();
     });
 
     it("names edit mode and its bindings", () => {
-        const wrapper = mount(<ModePill isEditModeActive isOrbitEnabled />);
-        expect(wrapper.find('[data-name="ModePill-edit"]').exists()).toBe(true);
-        expect(wrapper.text()).toContain("EDIT");
-        expect(wrapper.text()).toContain("RMB = orbit");
+        const { container } = render(<ModePill isEditModeActive isOrbitEnabled />);
+        expect(container.querySelector('[data-name="ModePill-edit"]')).toBeInTheDocument();
+        expect(container).toHaveTextContent("EDIT");
+        expect(container).toHaveTextContent("RMB = orbit");
     });
 
     it("exits edit mode from the pill", () => {
         let exited = 0;
-        const wrapper = mount(
+        const { container } = render(
             <ModePill
                 isEditModeActive
                 onExitEditMode={() => {
@@ -186,48 +180,48 @@ describe("ModePill", () => {
                 }}
             />,
         );
-        wrapper.find('[data-name="ModePill-edit"] button').first().simulate("click");
+        fireEvent.click(container.querySelector('[data-name="ModePill-edit"] button'));
         expect(exited).toBe(1);
     });
 
     it("names the armed measurement mode", () => {
-        const wrapper = mount(<ModePill activeMeasurement={distanceMode()} />);
-        expect(wrapper.find('[data-name="ModePill-distance"]').exists()).toBe(true);
-        expect(wrapper.text()).toContain("DISTANCE");
-        expect(wrapper.text()).toContain("click two atoms");
+        const { container } = render(<ModePill activeMeasurement={distanceMode()} />);
+        expect(container.querySelector('[data-name="ModePill-distance"]')).toBeInTheDocument();
+        expect(container).toHaveTextContent("DISTANCE");
+        expect(container).toHaveTextContent("click two atoms");
     });
 
     it("shows pick progress only while a measurement is half-specified", () => {
-        const partial = mount(
+        const partial = render(
             <ModePill activeMeasurement={distanceMode({ selectedAtomsCount: 1 })} />,
-        );
-        expect(partial.find('[data-name="ModePillProgress"]').exists()).toBe(true);
-        expect(partial.text()).toContain("1 of 2 picked");
+        ).container;
+        expect(partial.querySelector('[data-name="ModePillProgress"]')).toBeInTheDocument();
+        expect(partial).toHaveTextContent("1 of 2 picked");
 
-        const complete = mount(
+        const complete = render(
             <ModePill activeMeasurement={distanceMode({ selectedAtomsCount: 2 })} />,
-        );
-        expect(complete.find('[data-name="ModePillProgress"]').exists()).toBe(false);
+        ).container;
+        expect(complete.querySelector('[data-name="ModePillProgress"]')).not.toBeInTheDocument();
     });
 
     it("shows the latest measured value", () => {
-        const wrapper = mount(
+        const { container } = render(
             <ModePill
                 activeMeasurement={distanceMode({ values: [2.3514], selectedAtomsCount: 2 })}
             />,
         );
-        expect(wrapper.text()).toContain("d = 2.351 Å");
+        expect(container).toHaveTextContent("d = 2.351 Å");
     });
 
     it("exits a measurement mode by its own type", () => {
         const exited = [];
-        const wrapper = mount(
+        const { container } = render(
             <ModePill
                 activeMeasurement={angleMode()}
                 onExitMeasurement={(type) => exited.push(type)}
             />,
         );
-        wrapper.find('[data-name="ModePill-angle"] button').first().simulate("click");
+        fireEvent.click(container.querySelector('[data-name="ModePill-angle"] button'));
         expect(exited).toEqual([MEASUREMENT_MODES.ANGLE]);
     });
 });

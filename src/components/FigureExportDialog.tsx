@@ -118,9 +118,12 @@ function FigureExportDialog(props: FigureExportDialogProps) {
                     <Stack spacing={1}>
                         <Typography
                             variant="caption"
-                            fontWeight="bold"
-                            color="primary.main"
-                            sx={{ letterSpacing: "0.06em", textTransform: "uppercase" }}
+                            sx={{
+                                fontWeight: "bold",
+                                color: "primary.main",
+                                letterSpacing: "0.06em",
+                                textTransform: "uppercase",
+                            }}
                         >
                             Size
                         </Typography>
@@ -146,17 +149,30 @@ function FigureExportDialog(props: FigureExportDialogProps) {
                             ))}
                         </ToggleButtonGroup>
                         {preset.id === "custom" ? (
-                            <Stack direction="row" spacing={1} alignItems="center">
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                sx={{
+                                    alignItems: "center",
+                                }}
+                            >
                                 <TextField
                                     size="small"
                                     type="number"
                                     label="Width"
                                     value={customWidth}
                                     onChange={(event) => setCustomWidth(event.target.value)}
-                                    inputProps={{ "data-name": "FigureCustomWidth", min: 64 }}
                                     sx={{ width: "8em" }}
+                                    slotProps={{
+                                        htmlInput: { "data-name": "FigureCustomWidth", min: 64 },
+                                    }}
                                 />
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography
+                                    variant="body2"
+                                    sx={{
+                                        color: "text.secondary",
+                                    }}
+                                >
                                     ×
                                 </Typography>
                                 <TextField
@@ -165,12 +181,19 @@ function FigureExportDialog(props: FigureExportDialogProps) {
                                     label="Height"
                                     value={customHeight}
                                     onChange={(event) => setCustomHeight(event.target.value)}
-                                    inputProps={{ "data-name": "FigureCustomHeight", min: 64 }}
                                     sx={{ width: "8em" }}
+                                    slotProps={{
+                                        htmlInput: { "data-name": "FigureCustomHeight", min: 64 },
+                                    }}
                                 />
                             </Stack>
                         ) : (
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                }}
+                            >
                                 {preset.hint} Height follows the canvas aspect ratio, so nothing is
                                 stretched.
                             </Typography>
@@ -192,9 +215,12 @@ function FigureExportDialog(props: FigureExportDialogProps) {
                     <Stack spacing={0.5}>
                         <Typography
                             variant="caption"
-                            fontWeight="bold"
-                            color="primary.main"
-                            sx={{ letterSpacing: "0.06em", textTransform: "uppercase" }}
+                            sx={{
+                                fontWeight: "bold",
+                                color: "primary.main",
+                                letterSpacing: "0.06em",
+                                textTransform: "uppercase",
+                            }}
                         >
                             Background
                         </Typography>
@@ -211,17 +237,22 @@ function FigureExportDialog(props: FigureExportDialogProps) {
                                     control={
                                         <Radio
                                             size="small"
-                                            inputProps={
-                                                {
+                                            slotProps={{
+                                                input: {
                                                     "data-name": `FigureBackground-${option.id}`,
-                                                } as React.InputHTMLAttributes<HTMLInputElement>
-                                            }
+                                                } as React.InputHTMLAttributes<HTMLInputElement>,
+                                            }}
                                         />
                                     }
                                     label={
                                         <Stack>
                                             <Typography variant="body2">{option.label}</Typography>
-                                            <Typography variant="caption" color="text.secondary">
+                                            <Typography
+                                                variant="caption"
+                                                sx={{
+                                                    color: "text.secondary",
+                                                }}
+                                            >
                                                 {option.hint}
                                             </Typography>
                                         </Stack>
@@ -239,11 +270,11 @@ function FigureExportDialog(props: FigureExportDialogProps) {
                                     size="small"
                                     checked={includeScaleBar}
                                     onChange={(event) => setIncludeScaleBar(event.target.checked)}
-                                    inputProps={
-                                        {
+                                    slotProps={{
+                                        input: {
                                             "data-name": "FigureScaleBarToggle",
-                                        } as React.InputHTMLAttributes<HTMLInputElement>
-                                    }
+                                        } as React.InputHTMLAttributes<HTMLInputElement>,
+                                    }}
                                 />
                             }
                             label={<Typography variant="body2">Scale bar</Typography>}

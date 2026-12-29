@@ -1,5 +1,4 @@
 import { Made } from "@mat3ra/made";
-import expect from "expect";
 
 import { ThreeDSceneDataToMaterial } from "../../src/utils";
 import { Wave } from "../../src/wave";

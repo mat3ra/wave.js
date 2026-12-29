@@ -1,5 +1,4 @@
 import * as downloader from "@mat3ra/cove/dist/utils/downloader";
-import expect from "expect";
 import * as THREE from "three";
 
 import { getWaveInstance } from "../../enums";

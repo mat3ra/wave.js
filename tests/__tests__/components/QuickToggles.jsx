@@ -1,13 +1,7 @@
-import Adapter from "@wojtekmaj/enzyme-adapter-react-17";
-import Enzyme from "enzyme";
-import expect from "expect";
+import { fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
 
 import QuickToggles from "../../../src/components/QuickToggles";
-
-Enzyme.configure({ adapter: new Adapter() });
-
-const { mount } = Enzyme;
 
 const item = (overrides = {}) => ({
     id: "bonds",
@@ -19,37 +13,40 @@ const item = (overrides = {}) => ({
     ...overrides,
 });
 
+const findToggleButton = (container, id = "bonds") =>
+    container.querySelector(`button[data-name="QuickToggle-${id}"]`);
+
 describe("QuickToggles", () => {
     it("renders nothing when given no items", () => {
-        expect(mount(<QuickToggles />).isEmptyRender()).toBe(true);
-        expect(mount(<QuickToggles items={[]} />).isEmptyRender()).toBe(true);
+        expect(render(<QuickToggles />).container).toBeEmptyDOMElement();
+        expect(render(<QuickToggles items={[]} />).container).toBeEmptyDOMElement();
     });
 
     it("renders one control per item", () => {
-        const wrapper = mount(
-            <QuickToggles items={[item(), item({ id: "axes", title: "Axes", hotKey: undefined })]} />,
+        const { container } = render(
+            <QuickToggles
+                items={[item(), item({ id: "axes", title: "Axes", hotKey: undefined })]}
+            />,
         );
-        expect(wrapper.find('[data-name="QuickToggle-bonds"]').exists()).toBe(true);
-        expect(wrapper.find('[data-name="QuickToggle-axes"]').exists()).toBe(true);
+        expect(container.querySelector('[data-name="QuickToggle-bonds"]')).toBeInTheDocument();
+        expect(container.querySelector('[data-name="QuickToggle-axes"]')).toBeInTheDocument();
     });
 
     it("reports on/off state to assistive tech, not only in colour", () => {
-        const on = mount(<QuickToggles items={[item({ isActive: true })]} />);
-        const off = mount(<QuickToggles items={[item({ isActive: false })]} />);
-        expect(on.find('button[data-name="QuickToggle-bonds"]').prop("aria-pressed")).toBe(true);
-        expect(off.find('button[data-name="QuickToggle-bonds"]').prop("aria-pressed")).toBe(false);
+        const on = render(<QuickToggles items={[item({ isActive: true })]} />);
+        const off = render(<QuickToggles items={[item({ isActive: false })]} />);
+        expect(findToggleButton(on.container)).toHaveAttribute("aria-pressed", "true");
+        expect(findToggleButton(off.container)).toHaveAttribute("aria-pressed", "false");
     });
 
     it("marks the active state on the element, so it is assertable and inspectable", () => {
-        const wrapper = mount(<QuickToggles items={[item({ isActive: true })]} />);
-        expect(wrapper.find('button[data-name="QuickToggle-bonds"]').prop("data-active")).toBe(
-            "true",
-        );
+        const { container } = render(<QuickToggles items={[item({ isActive: true })]} />);
+        expect(findToggleButton(container)).toHaveAttribute("data-active", "true");
     });
 
     it("calls back on click", () => {
         let toggled = 0;
-        const wrapper = mount(
+        const { container } = render(
             <QuickToggles
                 items={[
                     item({
@@ -60,37 +57,41 @@ describe("QuickToggles", () => {
                 ]}
             />,
         );
-        wrapper.find('button[data-name="QuickToggle-bonds"]').simulate("click");
+        fireEvent.click(findToggleButton(container));
         expect(toggled).toBe(1);
     });
 
-    it("appends the hotkey to the tooltip, and omits it when there is none", () => {
-        const titles = mount(
+    it("appends the hotkey to the tooltip, and omits it when there is none", async () => {
+        const { container } = render(
             <QuickToggles
                 items={[item(), item({ id: "axes", title: "Axes", hotKey: undefined })]}
             />,
-        )
-            .find("ForwardRef(Tooltip)")
-            .map((node) => node.prop("title"));
-        expect(titles).toContain("Bonds [B]");
-        expect(titles).toContain("Axes");
+        );
+
+        fireEvent.mouseOver(findToggleButton(container, "bonds"));
+        expect(await screen.findByRole("tooltip")).toHaveTextContent("Bonds [B]");
+        fireEvent.mouseLeave(findToggleButton(container, "bonds"));
+
+        fireEvent.mouseOver(findToggleButton(container, "axes"));
+        expect(await screen.findByRole("tooltip", { name: "Axes" })).toHaveTextContent(/^Axes$/);
     });
 
     it("labels each control, since the face of it is only an icon", () => {
-        const wrapper = mount(<QuickToggles items={[item()]} />);
-        expect(wrapper.find('button[data-name="QuickToggle-bonds"]').prop("aria-label")).toBe(
-            "Bonds",
+        render(<QuickToggles items={[item()]} />);
+        expect(screen.getByRole("button", { name: "Bonds" })).toHaveAttribute(
+            "data-name",
+            "QuickToggle-bonds",
         );
     });
 
     it("sits clear of the status bar", () => {
-        const sx = mount(<QuickToggles items={[item()]} />)
-            .find('[data-name="QuickToggles"]')
-            .first()
-            .prop("sx");
+        const { container } = render(<QuickToggles items={[item()]} />);
+        const style = window.getComputedStyle(
+            container.querySelector('[data-name="QuickToggles"]'),
+        );
         // The status bar is ~34px tall and pinned to bottom: 0.
-        expect(sx.bottom).toBe("3em");
+        expect(style.bottom).toBe("3em");
         // The row itself must not swallow canvas clicks; only the buttons opt back in.
-        expect(sx.pointerEvents).toBe("none");
+        expect(style.pointerEvents).toBe("none");
     });
 });

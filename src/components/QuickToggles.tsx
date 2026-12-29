@@ -40,13 +40,15 @@ function QuickToggles({ items = [] }: QuickTogglesProps) {
         <Stack
             data-name="QuickToggles"
             direction="row"
-            justifyContent="center"
             sx={{
+                justifyContent: "center",
                 position: "absolute",
                 left: 0,
                 right: 0,
+
                 // Clears the status bar; the edit surface above is top-aligned, so nothing overlaps.
                 bottom: "3em",
+
                 pointerEvents: "none",
                 zIndex: 1,
             }}

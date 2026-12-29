@@ -1,5 +1,3 @@
-import expect from "expect";
-
 /**
  * The standalone entry point registers the ESSE schemas itself.
  *

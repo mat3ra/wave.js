@@ -41,11 +41,13 @@ function ToggleIndicator({ isActive = false, hotKey }: ToggleIndicatorProps) {
     return (
         <Stack
             direction="row"
-            alignItems="center"
-            justifyContent="flex-end"
             spacing={1}
             data-name="ToggleIndicator"
             data-active={isActive ? "true" : "false"}
+            sx={{
+                alignItems: "center",
+                justifyContent: "flex-end",
+            }}
         >
             <Box
                 component="kbd"

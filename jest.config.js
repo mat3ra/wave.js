@@ -32,6 +32,9 @@ module.exports = {
     // A list of paths to modules that run some code to configure or set up the testing environment.
     setupFiles: ["./tests/register-esse-schemas.cjs", "./tests/setupFiles.js"],
 
+    // Runs once the test framework is installed: jest-dom and the custom matchers extend `expect`.
+    setupFilesAfterEnv: ["./tests/setupFilesAfterEnv.js"],
+
     // Adding this config to accommodate for new TS files
     // https://jestjs.io/docs/getting-started#using-typescript
     transform: {

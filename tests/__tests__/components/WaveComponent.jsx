@@ -1,23 +1,20 @@
 import { Made } from "@mat3ra/made";
-import Adapter from "@wojtekmaj/enzyme-adapter-react-17";
-import Enzyme from "enzyme";
-import expect from "expect";
+import { act } from "@testing-library/react";
 import React from "react";
 
 import { WaveComponent } from "../../../src/components/WaveComponent";
-import { ELEMENT_PROPERTIES, MATERIAL_CONFIG, WAVE_SETTINGS } from "../../enums";
-import { createElement } from "../../utils";
-
-Enzyme.configure({ adapter: new Adapter() });
-const { mount } = Enzyme;
+import { Wave } from "../../../src/wave";
+import { MATERIAL_CONFIG, WAVE_SETTINGS } from "../../enums";
+import { renderInSizedContainer } from "../../helpers/render";
 
 const material = new Made.Material(MATERIAL_CONFIG);
 const baseCell = material.getLattice().unitCell;
 
-function mountWaveComponent() {
-    const container = createElement("div", ELEMENT_PROPERTIES);
-    return mount(
+function renderWaveComponent() {
+    const waveComponentRef = React.createRef();
+    const result = renderInSizedContainer(
         <WaveComponent
+            ref={waveComponentRef}
             cell={baseCell}
             structure={material}
             settings={WAVE_SETTINGS}
@@ -27,8 +24,8 @@ function mountWaveComponent() {
             isViewAdjustable
             triggerHandleResize={false}
         />,
-        { attachTo: container },
     );
+    return { ...result, waveComponentRef };
 }
 
 function createWaveComponentInstance(cell) {
@@ -73,24 +70,26 @@ test("re-adjusts on a units mismatch even when numeric fields are identical", ()
     expect(instance.shouldViewerAdjust({ cell: cellB })).toBe(true);
 });
 
-test("unmounting disposes the wave instance (D15)", () => {
-    const wrapper = mountWaveComponent();
-    const { wave } = wrapper.instance();
-    const disposeSpy = jest.spyOn(wave, "dispose");
+afterEach(() => jest.restoreAllMocks());
 
-    wrapper.unmount();
+test("unmounting disposes the wave instance (D15)", () => {
+    const { unmount } = renderWaveComponent();
+    const disposeSpy = jest.spyOn(Wave.prototype, "dispose");
+
+    unmount();
 
     expect(disposeSpy).toHaveBeenCalledTimes(1);
 });
 
 test("re-initializing the viewer disposes the previous wave instance first (D15)", () => {
-    const wrapper = mountWaveComponent();
-    const instance = wrapper.instance();
-    const originalWave = instance.wave;
-    const disposeSpy = jest.spyOn(originalWave, "dispose");
+    const { container, waveComponentRef } = renderWaveComponent();
+    const originalCanvas = container.querySelector("canvas");
+    const disposeSpy = jest.spyOn(Wave.prototype, "dispose");
 
-    instance.initViewer();
+    // initViewer is what the editor's Reset View calls on this component.
+    act(() => waveComponentRef.current.initViewer());
 
     expect(disposeSpy).toHaveBeenCalledTimes(1);
-    expect(instance.wave).not.toBe(originalWave);
+    // A new wave renders into a new canvas.
+    expect(container.querySelector("canvas")).not.toBe(originalCanvas);
 });

@@ -1,5 +1,4 @@
 import * as alerts from "@mat3ra/cove/dist/other/alerts";
-import expect from "expect";
 
 import * as mixinUtils from "../../../src/mixins/utils";
 import {

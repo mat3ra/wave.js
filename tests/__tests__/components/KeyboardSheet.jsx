@@ -1,6 +1,4 @@
-import Adapter from "@wojtekmaj/enzyme-adapter-react-17";
-import Enzyme from "enzyme";
-import expect from "expect";
+import { render } from "@testing-library/react";
 import React from "react";
 
 import KeyboardSheet from "../../../src/components/KeyboardSheet";
@@ -11,10 +9,6 @@ import {
     getKeyBindings,
     matchesEditorKey,
 } from "../../../src/utils/keyBindings";
-
-Enzyme.configure({ adapter: new Adapter() });
-
-const { mount } = Enzyme;
 
 const keyEvent = (overrides = {}) => ({
     key: "z",
@@ -130,34 +124,38 @@ describe("getKeyBindings", () => {
 });
 
 describe("KeyboardSheet", () => {
+    // The sheet is a Dialog, which portals into document.body rather than the render container.
+    const findGroup = (group) =>
+        document.querySelector(`[data-name="KeyboardSheetGroup-${group}"]`);
+
     it("renders nothing while closed", () => {
-        const wrapper = mount(<KeyboardSheet />);
-        expect(wrapper.find('[data-name="KeyboardSheetGroup-view"]').exists()).toBe(false);
+        render(<KeyboardSheet />);
+        expect(findGroup("view")).not.toBeInTheDocument();
     });
 
     it("lists every group when open", () => {
-        const wrapper = mount(<KeyboardSheet isOpen />);
-        expect(wrapper.find('[data-name="KeyboardSheetGroup-view"]').exists()).toBe(true);
-        expect(wrapper.find('[data-name="KeyboardSheetGroup-edit"]').exists()).toBe(true);
-        expect(wrapper.find('[data-name="KeyboardSheetGroup-measure"]').exists()).toBe(true);
+        render(<KeyboardSheet isOpen />);
+        expect(findGroup("view")).toBeInTheDocument();
+        expect(findGroup("edit")).toBeInTheDocument();
+        expect(findGroup("measure")).toBeInTheDocument();
     });
 
     it("shows the real key for each row", () => {
-        const text = mount(<KeyboardSheet isOpen />).text();
-        expect(text).toContain("Bonds");
-        expect(text).toContain(settings.hotKeysConfig.toggleBonds.toUpperCase());
-        expect(text).toContain("right-drag");
+        render(<KeyboardSheet isOpen />);
+        expect(document.body).toHaveTextContent("Bonds");
+        expect(document.body).toHaveTextContent(settings.hotKeysConfig.toggleBonds.toUpperCase());
+        expect(document.body).toHaveTextContent("right-drag");
     });
 
     it("hides the edit section when not editable", () => {
-        const wrapper = mount(<KeyboardSheet isOpen editable={false} />);
-        expect(wrapper.find('[data-name="KeyboardSheetGroup-edit"]').exists()).toBe(false);
-        expect(wrapper.find('[data-name="KeyboardSheetGroup-view"]').exists()).toBe(true);
+        render(<KeyboardSheet isOpen editable={false} />);
+        expect(findGroup("edit")).not.toBeInTheDocument();
+        expect(findGroup("view")).toBeInTheDocument();
     });
 
     it("explains the modifier and the mode exclusivity", () => {
-        const text = mount(<KeyboardSheet isOpen />).text();
-        expect(text).toContain("Ctrl on Windows");
-        expect(text).toContain("mutually exclusive");
+        render(<KeyboardSheet isOpen />);
+        expect(document.body).toHaveTextContent("Ctrl on Windows");
+        expect(document.body).toHaveTextContent("mutually exclusive");
     });
 });

@@ -102,9 +102,9 @@ function Pill({ label, accent, children, onExit, exitTitle, dataName }: PillProp
         <Stack
             data-name={dataName}
             direction="row"
-            alignItems="center"
             spacing={1}
             sx={{
+                alignItems: "center",
                 pointerEvents: "auto",
                 pl: 0.75,
                 pr: onExit ? 0.25 : 1.25,
@@ -126,8 +126,11 @@ function Pill({ label, accent, children, onExit, exitTitle, dataName }: PillProp
             >
                 <Typography
                     variant="caption"
-                    fontWeight="bold"
-                    sx={{ color: `${accent}.contrastText`, letterSpacing: "0.04em" }}
+                    sx={{
+                        fontWeight: "bold",
+                        color: `${accent}.contrastText`,
+                        letterSpacing: "0.04em",
+                    }}
                 >
                     {label}
                 </Typography>
@@ -180,20 +183,22 @@ function ModePill(props: ModePillProps) {
             ref={containerRef}
             data-name="ModePillContainer"
             data-compact={isCompact ? "true" : "false"}
-            // Left-aligned when compact: the top-right corner belongs to the selection inspector, and
-            // a centred pill lands squarely on it in an embedded panel.
-            alignItems={isCompact ? "flex-start" : "center"}
             spacing={0.5}
             sx={{
+                alignItems: isCompact ? "flex-start" : "center",
                 position: "absolute",
                 top: "1em",
+
                 // Insets clear the chrome pinned to either edge - the icon strip on the left, the edit
                 // toolbar and inspector on the right. Spanning the full width let the pill grow to
                 // 520 px and run underneath all of them, which an embedded viewer showed first.
                 left: SIDE_CHROME_INSET,
+
                 right: isEditModeActive ? EDIT_SURFACE_INSET : SIDE_CHROME_INSET,
+
                 // The canvas keeps its pointer events; each pill opts back in for itself.
                 pointerEvents: "none",
+
                 zIndex: 1,
             }}
         >
@@ -243,15 +248,23 @@ function ModePill(props: ModePillProps) {
                     {progress.isPartial && (
                         <Typography
                             variant="caption"
-                            fontWeight="bold"
                             noWrap
                             data-name="ModePillProgress"
+                            sx={{
+                                fontWeight: "bold",
+                            }}
                         >
                             {`${progress.picked} of ${progress.needed} picked`}
                         </Typography>
                     )}
                     {latestValue && (
-                        <Typography variant="caption" color="warning.main" noWrap>
+                        <Typography
+                            variant="caption"
+                            noWrap
+                            sx={{
+                                color: "warning.main",
+                            }}
+                        >
                             {latestValue}
                         </Typography>
                     )}

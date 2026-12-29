@@ -17,6 +17,12 @@
     },
     "overrides": [
         {
+            "files": ["tests/**"],
+            "env": {
+                "jest": true
+            }
+        },
+        {
             // The mixin tree is built on template methods and abstract base classes:
             // `LabelsMixin.getLabelTextFromLabeledObject` is abstract with four overrides,
             // `MeasurementsMixin.getAdditionalObjectsFromSelectedObjects` has two, and the

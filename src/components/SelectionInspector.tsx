@@ -103,9 +103,11 @@ function SelectionInspector(props: SelectionInspectorProps) {
         >
             <Typography
                 variant="caption"
-                fontWeight="bold"
-                color="text.secondary"
-                sx={{ letterSpacing: "0.06em" }}
+                sx={{
+                    fontWeight: "bold",
+                    color: "text.secondary",
+                    letterSpacing: "0.06em",
+                }}
             >
                 SELECTION
             </Typography>
@@ -113,7 +115,12 @@ function SelectionInspector(props: SelectionInspectorProps) {
             {!isSingleAtomSelected && !isGroupSelected && (
                 <Stack spacing={0.5} sx={{ mt: 1 }} data-name="SelectionInspectorEmpty">
                     <Typography variant="caption">Click an atom to select it.</Typography>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography
+                        variant="caption"
+                        sx={{
+                            color: "text.secondary",
+                        }}
+                    >
                         Shift-click adds to the selection; drag empty space to marquee-select.
                     </Typography>
                 </Stack>
@@ -121,10 +128,20 @@ function SelectionInspector(props: SelectionInspectorProps) {
 
             {isGroupSelected && (
                 <Stack spacing={0.5} sx={{ mt: 1 }} data-name="SelectionInspectorGroup">
-                    <Typography variant="caption" fontWeight="bold">
+                    <Typography
+                        variant="caption"
+                        sx={{
+                            fontWeight: "bold",
+                        }}
+                    >
                         {`${selectedAtomIndices.length} atoms selected`}
                     </Typography>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography
+                        variant="caption"
+                        sx={{
+                            color: "text.secondary",
+                        }}
+                    >
                         Drag, or use the gizmo, to move or rotate the group together.
                     </Typography>
                 </Stack>
@@ -132,7 +149,13 @@ function SelectionInspector(props: SelectionInspectorProps) {
 
             {isSingleAtomSelected && (
                 <Stack spacing={1} sx={{ mt: 1 }}>
-                    <Stack direction="row" alignItems="center" spacing={1}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{
+                            alignItems: "center",
+                        }}
+                    >
                         <Box
                             sx={{
                                 width: 14,
@@ -157,13 +180,29 @@ function SelectionInspector(props: SelectionInspectorProps) {
                                 }
                             }}
                         />
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                            }}
+                        >
                             {`site ${selectedAtomIndices[0]}`}
                         </Typography>
                     </Stack>
 
-                    <Stack direction="row" alignItems="center" spacing={1}>
-                        <Typography variant="caption" color="text.secondary">
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{
+                            alignItems: "center",
+                        }}
+                    >
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                            }}
+                        >
                             Units
                         </Typography>
                         <ToggleButtonGroup
@@ -245,8 +284,10 @@ function SelectionInspector(props: SelectionInspectorProps) {
                     {!isEditable && (
                         <Typography
                             variant="caption"
-                            color="warning.main"
                             data-name="SelectionInspectorReadOnlyNote"
+                            sx={{
+                                color: "warning.main",
+                            }}
                         >
                             {`Showing ${getUnitsCaption(shownUnits)}. Switch to ${getUnitsCaption(
                                 nativeUnits,
@@ -255,7 +296,12 @@ function SelectionInspector(props: SelectionInspectorProps) {
                     )}
 
                     <Divider />
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography
+                        variant="caption"
+                        sx={{
+                            color: "text.secondary",
+                        }}
+                    >
                         {`Stored as ${getUnitsCaption(nativeUnits)}`}
                     </Typography>
                 </Stack>
