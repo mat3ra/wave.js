@@ -181,7 +181,7 @@ Prefer those over restating the code.
 
 ## Linting and formatting
 
-ESLint (`@exabyte-io/eslint-config`, airbnb-derived) plus Prettier. `npm run lint` runs with
+ESLint (`@mat3ra/eslint-config`, airbnb-derived) plus Prettier. `npm run lint` runs with
 `--report-unused-disable-directives`, so a stale `eslint-disable` is an error — remove it
 rather than leaving it. `npm run lint:fix` autofixes. Husky runs `lint-staged` pre-commit.
 

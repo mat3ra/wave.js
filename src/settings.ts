@@ -1,13 +1,5 @@
-// @ts-ignore // Types for this library are needed
 import { ELEMENT_COLORS, PERIODIC_TABLE } from "@mat3ra/periodic-table";
 import * as THREE from "three";
-
-// @ts-ignore
-declare module "@mat3ra/periodic-table" {
-    interface Element {
-        van_der_Waals_radius_pm: number;
-    }
-}
 
 /**
  * Van der Waals radii in Angstrom, keyed by element symbol.
@@ -20,7 +12,8 @@ declare module "@mat3ra/periodic-table" {
 const vdwRadiiMapAngstrom: Record<string, number> = Object.fromEntries(
     Object.keys(PERIODIC_TABLE).map((elementSymbol) => [
         elementSymbol,
-        PERIODIC_TABLE[elementSymbol].van_der_Waals_radius_pm / 100,
+        // Unknown radii are empty strings; `Number` turns them into 0
+        Number(PERIODIC_TABLE[elementSymbol].van_der_Waals_radius_pm) / 100,
     ]),
 );
 
