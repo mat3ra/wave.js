@@ -26,11 +26,10 @@ jobs:
           node-version: 20.x
 
       # Retried because `npm ci` here fails for reasons that have nothing to do with the commit
-      # being tested: `sharp` (a transitive dev dependency of `looks-same`, used by the visual
-      # regression tests) downloads a prebuilt libvips tarball from GitHub Releases during
-      # install, and when that endpoint returns 503 the install falls back to compiling libvips
-      # from source - which this runner has no headers for. That has turned CI red on unrelated
-      # commits. An upstream outage should cost a retry, not a red build.
+      # being tested: `gl` (used by the visual regression tests) downloads a prebuilt binary from
+      # GitHub Releases during install, and when that endpoint returns 503 the install falls back
+      # to compiling from source - which this runner has no headers for. An upstream outage should
+      # cost a retry, not a red build.
       - name: Install dependencies
         run: |
           for attempt in 1 2 3; do

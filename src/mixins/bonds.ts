@@ -1,14 +1,12 @@
 import { AtomicElementSchema } from "@mat3ra/esse/dist/js/types";
-import { filterBondsDataByElementsAndOrder, getElementsBondsData } from "@mat3ra/periodic-table";
+import {
+    ElementsBond,
+    filterBondsDataByElementsAndOrder,
+    getElementsBondsData,
+} from "@mat3ra/periodic-table";
 import { sharedUtils } from "@mat3ra/utils";
 import createKDTree from "static-kdtree";
 import * as THREE from "three";
-
-interface BondDataInterface {
-    length: {
-        value: number;
-    };
-}
 
 type ElementAndCoordinateAsArray = [string, number[]];
 
@@ -54,13 +52,13 @@ export const BondsMixin = (superclass: any) =>
             coordinate1: number[],
             element2: string,
             coordinate2: number[],
-            bondsData: BondDataInterface[],
+            bondsData: ElementsBond[],
         ): boolean {
             const distance = sharedUtils.math.vDist(coordinate1, coordinate2);
             const connectivityFactor = this.settings.chemicalConnectivityFactor;
             return Boolean(
                 filterBondsDataByElementsAndOrder(bondsData, element1, element2).find(
-                    (b: BondDataInterface) => {
+                    (b: ElementsBond) => {
                         return (
                             b.length.value &&
                             distance !== undefined &&
@@ -77,8 +75,8 @@ export const BondsMixin = (superclass: any) =>
          * @returns {Array} an array of bond data entries for unique element pairs inside structure.
          */
         // TODO: move to made basis bonded
-        getBondsDataForUniqueElementPairs(): BondDataInterface[] {
-            const bonds: BondDataInterface[] = [];
+        getBondsDataForUniqueElementPairs(): ElementsBond[] {
+            const bonds: ElementsBond[] = [];
             const { uniqueElements } = this.basis;
             uniqueElements.forEach((element1: string, index1: number) => {
                 uniqueElements.forEach((element2: string, index2: number) => {
@@ -96,11 +94,11 @@ export const BondsMixin = (superclass: any) =>
          * @returns {Number}
          */
         // TODO: move to made basis bonded
-        getMaxBondLength(bondsData: BondDataInterface[]): number {
+        getMaxBondLength(bondsData: ElementsBond[]): number {
             const connectivityFactor = this.settings.chemicalConnectivityFactor;
             return (
                 connectivityFactor *
-                sharedUtils.math.max(bondsData.map((b: BondDataInterface) => b.length.value || 0))
+                sharedUtils.math.max(bondsData.map((b: ElementsBond) => b.length.value || 0))
             );
         }
 
